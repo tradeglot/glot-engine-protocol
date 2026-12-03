@@ -20,7 +20,7 @@
     "Symbol": {
       "type": "string",
       "pattern": "^(TG:(FX|CR|IX|CM|BD):[A-Z0-9._-]+|TG:EQ:[A-Z0-9]+:[A-Z0-9._-]+|TG:FU:[A-Z0-9]+:[A-Z0-9]+[FGHJKMNQUVXZ][0-9]{2})$",
-      "description": "Canonical symbol (decision 1.38)"
+      "description": "Canonical symbol (see the spec, symbols section)"
     },
     "Timeframe": {
       "type": "string",
