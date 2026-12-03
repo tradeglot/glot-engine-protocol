@@ -1,0 +1,23 @@
+{
+  "protocolVersion": "1.0",
+  "engineVersion": "0.1.0",
+  "capabilities": {
+    "methods": [
+      "workspace/open",
+      "workspace/files.changed",
+      "compile/check",
+      "compile/build",
+      "lsp/message",
+      "test/run",
+      "backtest/run",
+      "backtest/cancel",
+      "debug/dap",
+      "replay/open",
+      "package/pack",
+      "data/import",
+      "data/datasets"
+    ],
+    "threads": true,
+    "simd": true
+  }
+}

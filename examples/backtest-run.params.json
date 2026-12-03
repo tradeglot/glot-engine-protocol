@@ -1,0 +1,15 @@
+{
+  "_meta": { "caller": "user", "progressToken": "bt-1" },
+  "entry": "src/gold_breakout.glot",
+  "data": {
+    "dataset": "tg-sample-fx-2024",
+    "symbol": "TG:FX:XAUUSD",
+    "timeframe": "M15",
+    "from": 1704067200000,
+    "to": 1735689600000
+  },
+  "inputs": { "len": 20 },
+  "split": { "inSamplePct": 70, "outOfSamplePct": 30, "gapBars": 50, "mode": "tail" },
+  "seed": 1,
+  "frames": ["trades/1", "equity/1"]
+}

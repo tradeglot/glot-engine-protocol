@@ -1,0 +1,130 @@
+# Glot Engine Protocol 1.0 (draft 0.1)
+
+Status: draft for review · 2026-12-03 · Freezes before the first public Glot Studio release · Schema: [methods.schema.json](../schema/methods.schema.json) · Examples: [examples/](../examples/)
+
+> **Draft.** Glot is in development. Method names and payloads may change until 1.0 is frozen; after that, 1.x only adds optional fields and methods (§3).
+
+The Engine Protocol is the only interface between a front end (web Studio, `glot` CLI, later the desktop shell and `vscode-glot`) and the Glot engine (compiler, VM, backtest, replay, debug, packager). Front ends never link engine internals.
+
+## 1. Message layer
+
+- JSON-RPC 2.0: requests, responses, notifications, batch not allowed.
+- Method names are `family/name`; the families are fixed (§4). `$/` methods are protocol-level.
+- Every request may carry `params._meta` with `caller` (§6) and `traceId`. The front-end core sets `caller`; it is never taken from an extension or an AI tool call.
+- Bulk data (bars, equity curves, trade lists, series) is never JSON. It travels as Apache Arrow IPC stream frames referenced from JSON by a `FrameRef` (`{ "frame": "<id>", "schema": "<name>", "rows": <int> }`). Frame schemas are listed in §5.
+- Times are Unix milliseconds UTC (integers), as in the language (`time`). Prices and money are decimal strings (`"4116.40"`), never floats, so values are exact.
+
+## 2. Bindings
+
+The same messages run over two bindings. Version 1.0 freezes both.
+
+| Binding       | Used by                                     | Framing                                                                                                    | Frames                                                                                                                                                           |
+| ------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stdio`       | `glot` CLI, CI, later the desktop shell     | LSP-style headers: `Content-Length: <n>\r\n\r\n<json>`                                                     | A frame is sent before the JSON message that references it, with headers `Content-Length`, `Content-Type: application/vnd.apache.arrow.stream`, `Frame-Id: <id>` |
+| `postMessage` | Web Studio (engine as WASM in a Web Worker) | One structured-clone object per message: `{ "msg": <json-rpc object>, "frames": { "<id>": ArrayBuffer } }` | `ArrayBuffer`s are transferred, not copied                                                                                                                       |
+
+The converter is not part of the WASM engine. In the browser, `convert/*` is answered by the TradeGlot conversion service over HTTPS with the same request and result bodies; the web Studio routes it, so callers see one protocol.
+
+Rules common to both bindings:
+
+- Frame ids are unique per connection; a frame is released after the message that references it is handled.
+- Maximum JSON message: 16 MiB. Larger data must be a frame.
+- Cancellation: `$/cancelRequest { id }`; the cancelled request answers with error `RequestCancelled`.
+- Progress: long requests accept `params._meta.progressToken`; the engine sends `$/progress { token, value: { kind: "begin" | "report" | "end", message?, percentage? } }`.
+
+## 3. Lifecycle and version negotiation
+
+1. Client sends `engine/initialize` with `protocolVersions` it supports (Phase 1: `["1.0"]`), client name and version, and the binding.
+2. Engine answers with the chosen `protocolVersion`, `engineVersion` (the engine release, which is also the compiler version in the run contract, §8) and `capabilities` (§4: which families and methods this engine serves on this binding).
+3. Client sends `engine/initialized` (notification). Any other request before it fails with `ServerNotInitialized`.
+4. `engine/shutdown` (request) then `engine/exit` (notification).
+
+Compatibility: 1.x minor versions only add optional fields, optional methods and new enum values that clients must tolerate. The engine keeps serving protocol 1.0 for 24 months after 2.0 ships.
+
+## 4. Methods (Phase 1)
+
+"Where" says which side serves the method in Phase 1: E = engine (native or WASM), S = TradeGlot service (HTTPS, routed by the web Studio), C = client (engine calls the client).
+
+| Family      | Method                                          | Kind                  | Where                                 | Purpose                                                                                                                                                 |
+| ----------- | ----------------------------------------------- | --------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine`    | `initialize`, `initialized`, `shutdown`, `exit` | req / notif           | E                                     | Lifecycle (§3)                                                                                                                                          |
+| `workspace` | `open`                                          | req                   | E                                     | Open a project root: files come from OPFS (web) or disk (CLI); returns `glot.toml` summary                                                              |
+|             | `files.changed`                                 | notif                 | E                                     | Created, changed, deleted files with content for in-memory edits                                                                                        |
+|             | `config.get`                                    | req                   | E                                     | Effective `glot.toml` (including `[backtest]`)                                                                                                          |
+|             | `readFile`                                      | req                   | C                                     | The engine asks the client for a file it does not hold (web OPFS access stays in the client)                                                            |
+| `compile`   | `check`                                         | req                   | E                                     | Parse and type-check; returns diagnostics only                                                                                                          |
+|             | `build`                                         | req                   | E                                     | Compile to bytecode in memory; returns package hash, cost metadata, portability score                                                                   |
+|             | `diagnostics`                                   | notif (E→client)      | E                                     | Push diagnostics per file (`GLT-` codes, English and Vietnamese messages)                                                                               |
+| `lsp`       | `message`                                       | req / notif both ways | E                                     | Envelope that carries one LSP 3.17 message, so Monaco's LSP client uses the same connection                                                             |
+| `test`      | `run`                                           | req                   | E                                     | Run `test` blocks by file, name or tag; results per test                                                                                                |
+|             | `snapshot.accept`                               | req                   | E                                     | Accept new `expect_snapshot` values                                                                                                                     |
+| `backtest`  | `run`                                           | req                   | E                                     | Run one backtest; returns a `glot-report` 1.0 document (in-sample and out-of-sample together)                                                           |
+|             | `progress`                                      | notif                 | E                                     | Bars processed, current segment                                                                                                                         |
+|             | `cancel`                                        | req                   | E                                     | Cancel a run by `runId` (same as `$/cancelRequest` on the `run` request)                                                                                |
+|             | `report`                                        | req                   | E                                     | Fetch a finished report again, optionally with frames (trades, equity)                                                                                  |
+|             | `optimize`                                      | req                   | E                                     | Parameter search on the in-sample part only; trials counted                                                                                             |
+|             | `walkForward`, `monteCarlo`, `repaintCheck`     | req                   | E                                     | [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6.4–6.6; results embed in the report             |
+| `convert`   | `pine`, `mql5`, `mql4`                          | req                   | S (web), E (CLI with a service token) | Source in, Glot source plus conversion report out ([`compatibility.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/compatibility.md)) |
+|             | `report`                                        | req                   | S                                     | Fetch a stored conversion report by id                                                                                                                  |
+| `debug`     | `dap`                                           | req / notif both ways | E                                     | Envelope for one Debug Adapter Protocol message; custom DAP requests `barStep`, `tickStep`, `gotoBar`, `inspectAtBar`                                   |
+| `replay`    | `open`, `seek`, `vars`, `explainTrade`, `close` | req                   | E                                     | [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §5; read-only                                     |
+| `package`   | `pack`                                          | req                   | E                                     | Build a `.glotpkg` v1 file (package format TGS-3)                                                                                                       |
+|             | `sign`                                          | req                   | E                                     | Sign with the developer's local key (Phase 1: no TradeGlot countersignature)                                                                            |
+|             | `portabilityScore`                              | req                   | E                                     | [Spec §19](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-0.3.md) score with the items to fix                                          |
+| `data`      | `import`                                        | req                   | E                                     | Import CSV or MT5 history export into Glot Candle Format                                                                                                |
+|             | `datasets`                                      | req                   | E                                     | List datasets available to the workspace (bundled samples, imported, relay feeds)                                                                       |
+
+Reserved, not served in Phase 1 (the engine answers `MethodNotFound`): `package/publish` (marketplace, Phase 2), every `deploy/*` method (live runner, Phase 2). When served in Phase 2, `deploy/*` accepts only `caller = "user"` with a fresh user gesture token (§6).
+
+## 5. Frame schemas
+
+| Schema name | Columns (Arrow type)                                                                                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bars/1`    | `time` int64 (ms UTC), `open` `high` `low` `close` decimal128(38, s), `volume` float64, `spread` decimal128 nullable                                                      |
+| `series/1`  | `time` int64, `value` float64 nullable (`na` = null), one frame per plotted series                                                                                        |
+| `equity/1`  | `time` int64, `equity` decimal128, `balance` decimal128, `drawdown` decimal128                                                                                            |
+| `trades/1`  | the `ClosedTrade` fields ([`data-and-trading.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/data-and-trading.md) §5.4), prices and money as decimal128 |
+
+The decimal scale `s` is carried in the frame's schema metadata (`glot.price_scale`, `glot.money_scale`).
+
+## 6. Callers and permissions
+
+`params._meta.caller` is one of `user`, `extension:<id>`, `ai:<client-name>`, `cli`. The engine enforces:
+
+| Caller        | May not call                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `extension:*` | `package/sign`, `workspace/open` of another root, anything outside its manifest permissions (Glot Extension API) |
+| `ai:*`        | `package/sign`; every `deploy/*` method, always (AI never places a real-money order)                             |
+| any           | `deploy/*` in Phase 1                                                                                            |
+
+A refused call fails with `ForbiddenCaller`.
+
+## 7. Errors
+
+JSON-RPC codes plus engine codes. When an error comes from a Glot rule, `error.data.glt` holds the `GLT-` code (registry: [`error-codes.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/error-codes.md)).
+
+| Code                                   | Name                   | When                                                                                              |
+| -------------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
+| -32700, -32600, -32601, -32602, -32603 | standard JSON-RPC      |                                                                                                   |
+| -32002                                 | `ServerNotInitialized` | Request before `engine/initialized`                                                               |
+| -32800                                 | `RequestCancelled`     | Cancelled by the client                                                                           |
+| -33001                                 | `NotSupportedHere`     | Method exists but not on this binding (for example `convert/*` asked of the WASM engine directly) |
+| -33002                                 | `SignInRequired`       | Service call that needs a TradeGlot ID                                                            |
+| -33003                                 | `QuotaExceeded`        | Hosted quota (converter for guests, hosted AI) used up; `data.retryAfterSeconds`                  |
+| -33004                                 | `ForbiddenCaller`      | §6                                                                                                |
+| -33005                                 | `WorkspaceNotOpen`     | Workspace method before `workspace/open`                                                          |
+| -33006                                 | `CompileFailed`        | `build`, `run` or `pack` on code with errors; `data.diagnostics`                                  |
+| -33007                                 | `LimitExceeded`        | VM limit hit (`GLT-E0401`) with the most expensive location                                       |
+| -33008                                 | `DataUnavailable`      | Dataset or symbol not available to this workspace                                                 |
+
+## 8. Run contract in every result
+
+Every result that comes from running code (`backtest/*`, `test/run`, `replay/open`) carries `runContract`: `packageHash` (SHA-256 of the `.glotpkg` manifest), `compilerVersion`, `inputsHash`, `datasetHash`, `seed`. Two runs with the same run contract give identical results on x86-64, ARM64 and WASM ([spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-0.3.md) §12, §17).
+
+## 9. Open questions for review
+
+- `lsp/message` and `debug/dap` envelopes, so LSP and DAP share the engine connection instead of separate channels.
+- `workspace/readFile` served by the client, because OPFS access stays on the main thread in the web Studio.
+- `data/import` and `data/datasets` added; needed for the Markets screen and CSV import.
+- `replay/vars` and `replay/close` added; `debug/dap` custom requests `tickStep` and `gotoBar` added next to `barStep` and `inspectAtBar`.
+- Engine error codes in the -33001 to -33008 range.
