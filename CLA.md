@@ -15,7 +15,7 @@ Thank you for contributing to Glot Engine Protocol. Before we can accept a contr
 
 ## How to sign
 
-When this repository is public, the CLA check posts a comment on your first pull request. Reply in the pull request with exactly:
+The CLA check posts a comment on your first pull request. Reply in the pull request with exactly:
 
 > I have read the CLA Document and I hereby sign the CLA
 
