@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.tradeglot.com/engine-protocol/1.0/methods.schema.json",
+  "title": "Glot Engine Protocol 1.0: message bodies",
+  "description": "Draft 0.1. Params and results of the Phase 1 methods. Spec: engine-protocol-1.0.md. Validate a message body with $defs/<Method>Params or $defs/<Method>Result.",
+  "$defs": {
+    "Time": {
+      "type": "integer",
+      "description": "Unix milliseconds UTC"
+    },
+    "Decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "description": "Exact decimal, international format without thousands separators"
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "Symbol": {
+      "type": "string",
+      "pattern": "^(TG:(FX|CR|IX|CM|BD):[A-Z0-9._-]+|TG:EQ:[A-Z0-9]+:[A-Z0-9._-]+|TG:FU:[A-Z0-9]+:[A-Z0-9]+[FGHJKMNQUVXZ][0-9]{2})$",
+      "description": "Canonical symbol (see the spec, symbols section)"
+    },
+    "Timeframe": {
+      "type": "string",
+      "enum": [
+        "S1",
+        "S5",
+        "S15",
+        "S30",
+        "M1",
+        "M2",
+        "M3",
+        "M5",
+        "M10",
+        "M15",
+        "M30",
+        "H1",
+        "H2",
+        "H4",
+        "H6",
+        "H8",
+        "H12",
+        "D1",
+        "W1",
+        "MN1"
+      ]
+    },
+    "GltCode": {
+      "type": "string",
+      "pattern": "^GLT-[A-Z][0-9]{4}$"
+    },
+    "Meta": {
+      "type": "object",
+      "properties": {
+        "caller": {
+          "type": "string",
+          "pattern": "^(user|cli|extension:[a-z0-9._-]+|ai:[A-Za-z0-9._-]+)$"
+        },
+        "traceId": {
+          "type": "string"
+        },
+        "progressToken": {
+          "type": ["string", "integer"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "FrameRef": {
+      "type": "object",
+      "required": ["frame", "schema", "rows"],
+      "properties": {
+        "frame": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string",
+          "enum": ["bars/1", "series/1", "equity/1", "trades/1"]
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "RunContract": {
+      "type": "object",
+      "required": ["packageHash", "compilerVersion", "inputsHash", "datasetHash", "seed"],
+      "properties": {
+        "packageHash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "compilerVersion": {
+          "type": "string"
+        },
+        "inputsHash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "datasetHash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "seed": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Range": {
+      "type": "object",
+      "required": ["startLine", "startColumn", "endLine", "endColumn"],
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "startColumn": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "endColumn": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "Diagnostic": {
+      "type": "object",
+      "required": ["file", "range", "severity", "code", "message"],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/Range"
+        },
+        "severity": {
+          "enum": ["error", "warning", "info", "hint"]
+        },
+        "code": {
+          "$ref": "#/$defs/GltCode"
+        },
+        "message": {
+          "type": "string",
+          "description": "In the locale asked for in initialize"
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "InitializeParams": {
+      "type": "object",
+      "required": ["protocolVersions", "client", "binding"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "protocolVersions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^1\\.[0-9]+$"
+          },
+          "minItems": 1
+        },
+        "client": {
+          "type": "object",
+          "required": ["name", "version"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          }
+        },
+        "binding": {
+          "enum": ["stdio", "postMessage"]
+        },
+        "locale": {
+          "enum": ["en", "vi"],
+          "default": "en"
+        }
+      },
+      "additionalProperties": false
+    },
+    "InitializeResult": {
+      "type": "object",
+      "required": ["protocolVersion", "engineVersion", "capabilities"],
+      "properties": {
+        "protocolVersion": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string",
+          "description": "Engine release, which is also the compiler version in the run contract"
+        },
+        "capabilities": {
+          "type": "object",
+          "required": ["methods"],
+          "properties": {
+            "methods": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z]+/[A-Za-z.]+$"
+              },
+              "uniqueItems": true
+            },
+            "threads": {
+              "type": "boolean",
+              "description": "WASM threads available (cross-origin isolated); results are identical either way"
+            },
+            "simd": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompileCheckParams": {
+      "type": "object",
+      "required": ["files"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "CompileCheckResult": {
+      "type": "object",
+      "required": ["diagnostics"],
+      "properties": {
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          }
+        }
+      }
+    },
+    "CompileBuildResult": {
+      "type": "object",
+      "required": ["packageHash", "compilerVersion", "diagnostics", "cost"],
+      "properties": {
+        "packageHash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "compilerVersion": {
+          "type": "string"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          }
+        },
+        "cost": {
+          "$ref": "https://schemas.tradeglot.com/glotpkg/1/manifest.schema.json#/$defs/Cost"
+        },
+        "portabilityScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "BacktestRunParams": {
+      "type": "object",
+      "required": ["entry", "data"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string",
+          "description": "Source file of the strategy or expert"
+        },
+        "data": {
+          "type": "object",
+          "required": ["dataset", "symbol", "timeframe", "from", "to"],
+          "properties": {
+            "dataset": {
+              "type": "string"
+            },
+            "symbol": {
+              "$ref": "#/$defs/Symbol"
+            },
+            "timeframe": {
+              "$ref": "#/$defs/Timeframe"
+            },
+            "from": {
+              "$ref": "#/$defs/Time"
+            },
+            "to": {
+              "$ref": "#/$defs/Time"
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        },
+        "split": {
+          "type": "object",
+          "properties": {
+            "inSamplePct": {
+              "type": "number",
+              "default": 70
+            },
+            "outOfSamplePct": {
+              "type": "number",
+              "default": 30
+            },
+            "gapBars": {
+              "type": "integer",
+              "default": 0
+            },
+            "mode": {
+              "enum": ["tail", "blocks"],
+              "default": "tail"
+            }
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "default": 1
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "enum": ["trades/1", "equity/1", "series/1"]
+          },
+          "description": "Frames to send with the result"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BacktestRunResult": {
+      "type": "object",
+      "required": ["runId", "report"],
+      "properties": {
+        "runId": {
+          "type": "string"
+        },
+        "report": {
+          "$ref": "https://schemas.tradeglot.com/glot-report/1.0/glot-report.schema.json"
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FrameRef"
+          }
+        }
+      }
+    },
+    "ConvertParams": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 1048576
+        },
+        "languageVersion": {
+          "type": "string",
+          "description": "Pine: v4 | v5 | v6 | auto; MQL: ignored"
+        },
+        "sizeMode": {
+          "enum": ["close_to_original", "portable"],
+          "default": "close_to_original"
+        },
+        "allowAiRepair": {
+          "type": "boolean",
+          "default": false,
+          "description": "Decision 1.15: AI-written lines are marked and listed"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ConvertResult": {
+      "type": "object",
+      "required": ["glot", "reportId", "summary"],
+      "properties": {
+        "glot": {
+          "type": "string"
+        },
+        "reportId": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "object",
+          "required": ["converted", "warnings", "notConverted", "compatUsed", "aiAssistedLines"],
+          "properties": {
+            "converted": {
+              "type": "integer"
+            },
+            "warnings": {
+              "type": "integer"
+            },
+            "notConverted": {
+              "type": "integer"
+            },
+            "compatUsed": {
+              "type": "array",
+              "items": {
+                "enum": ["compat.pine", "compat.mql5", "compat.mql4"]
+              }
+            },
+            "aiAssistedLines": {
+              "type": "integer"
+            }
+          }
+        },
+        "lineMap": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "description": "Pairs [sourceLine, glotLine] for the side-by-side view"
+        }
+      }
+    },
+    "TestRunResult": {
+      "type": "object",
+      "required": ["runContract", "tests"],
+      "properties": {
+        "runContract": {
+          "$ref": "#/$defs/RunContract"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "file", "status", "durationMs"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "status": {
+                "enum": ["passed", "failed", "timeout", "error", "skipped"]
+              },
+              "durationMs": {
+                "type": "integer"
+              },
+              "code": {
+                "$ref": "#/$defs/GltCode"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "PackagePackResult": {
+      "type": "object",
+      "required": ["path", "packageHash", "signed"],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "packageHash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "signed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "ErrorData": {
+      "type": "object",
+      "properties": {
+        "glt": {
+          "$ref": "#/$defs/GltCode"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          }
+        },
+        "retryAfterSeconds": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

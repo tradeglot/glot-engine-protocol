@@ -1,0 +1,7 @@
+{
+  "_meta": { "caller": "user" },
+  "protocolVersions": ["1.0"],
+  "client": { "name": "glot-studio-web", "version": "0.1.0" },
+  "binding": "postMessage",
+  "locale": "vi"
+}
