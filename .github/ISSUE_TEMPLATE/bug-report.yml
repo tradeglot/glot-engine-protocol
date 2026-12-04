@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in the Glot Engine Protocol does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. For questions, use Discussions instead. Never paste account numbers, passwords or API keys.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Smallest input that shows it
+      description: A file name and section, a short code sample or a command. Use synthetic data, not a broker export.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: "for example 0.1.0 or a commit SHA"
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "for example macOS 15, Node 22, Python 3.12"
