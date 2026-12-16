@@ -35,7 +35,7 @@ The open protocol between a Glot front end (the web Glot Studio, the `glot` comm
 - **Messages:** JSON-RPC 2.0, method names `family/name` (`engine`, `workspace`, `compile`, `lsp`, `test`, `backtest`, `convert`, `debug`, `replay`, `package`, `data`).
 - **Bulk data** (bars, equity curves, trades, plotted series) never travels as JSON: it is an Apache Arrow IPC stream frame referenced by a `FrameRef`.
 - **Exact numbers:** times are Unix milliseconds UTC; prices and money are decimal strings (`"4116.40"`).
-- **Callers:** every request names its caller (`user`, `cli`, `extension:<id>`, `ai:<name>`). The engine refuses `package/sign` and every `deploy/*` method to AI callers, always: AI never places a real-money order. No `deploy/*` method is served in version 1.0.
+- **Callers:** every request names its caller (`user`, `cli`, `extension:<id>`, `ai:<name>`). The engine refuses `package/sign` and every `deploy/*` method to AI callers, always: an AI never deploys a strategy, and its orders, where the user grants that, go through the application's authority gateway, not the engine. No `deploy/*` method is served in version 1.0.
 - **Reproducible runs:** every result from running code carries a run contract (package hash, compiler version, inputs hash, dataset hash, seed). The same run contract gives the same result on x86-64, ARM64 and WebAssembly.
 
 ## Use the client
