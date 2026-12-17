@@ -10,6 +10,10 @@ describe("examples validate against the methods schema", () => {
     ["engine-initialize.params.json", "InitializeParams"],
     ["engine-initialize.result.json", "InitializeResult"],
     ["backtest-run.params.json", "BacktestRunParams"],
+    ["backtest-run.params.json", "ProfileRunParams"],
+    ["test-list.params.json", "TestListParams"],
+    ["test-list.result.json", "TestListResult"],
+    ["profile-run.result.json", "ProfileRunResult"],
   ])("%s is a valid %s", (file, def) => {
     const r = validateBody(def, example(file));
     expect(r.errors).toEqual([]);
