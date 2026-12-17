@@ -486,6 +486,163 @@
         }
       }
     },
+    "TestListParams": {
+      "type": "object",
+      "required": ["entry"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string",
+          "description": "Source file whose `test` blocks are listed"
+        }
+      }
+    },
+    "TestListResult": {
+      "type": "object",
+      "required": ["entry", "tests"],
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "line"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "ProfileRunParams": {
+      "$ref": "#/$defs/BacktestRunParams",
+      "description": "Same parameters as backtest/run"
+    },
+    "ProfileRunResult": {
+      "type": "object",
+      "required": ["bars", "steps", "limit", "perBar", "lines", "functions"],
+      "description": "Steps are counted evaluations, so results repeat exactly on every machine; time and memory are not measured.",
+      "properties": {
+        "bars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "steps": {
+          "type": "object",
+          "required": ["total", "perBarP50", "perBarP95", "perBarMax", "maxBar"],
+          "properties": {
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "perBarP50": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "perBarP95": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "perBarMax": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxBar": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxBarTime": {
+              "$ref": "#/$defs/Time"
+            }
+          }
+        },
+        "limit": {
+          "type": "object",
+          "required": ["stepsPerBar", "level", "usedPct"],
+          "properties": {
+            "stepsPerBar": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "level": {
+              "type": "string",
+              "description": "Which steps-per-bar limit applied, for example local"
+            },
+            "usedPct": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "perBar": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["line", "steps", "pct"],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pct": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "functions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "steps", "calls", "pct"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "steps": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "calls": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pct": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "error": {
+          "type": ["string", "null"],
+          "description": "Run-time error that stopped the run early, if any"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
     "PackagePackResult": {
       "type": "object",
       "required": ["path", "packageHash", "signed"],

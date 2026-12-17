@@ -1,0 +1,39 @@
+{
+  "bars": 5,
+  "steps": {
+    "total": 1240,
+    "perBarP50": 240,
+    "perBarP95": 290,
+    "perBarMax": 300,
+    "maxBar": 4,
+    "maxBarTime": 1767225600000
+  },
+  "limit": {
+    "stepsPerBar": 10000000,
+    "level": "local",
+    "usedPct": 0.0
+  },
+  "perBar": [220, 230, 240, 250, 300],
+  "lines": [
+    {
+      "line": 12,
+      "steps": 620,
+      "pct": 50.0
+    },
+    {
+      "line": 15,
+      "steps": 310,
+      "pct": 25.0
+    }
+  ],
+  "functions": [
+    {
+      "name": "signal",
+      "steps": 400,
+      "calls": 5,
+      "pct": 32.26
+    }
+  ],
+  "error": null,
+  "note": "Steps are counted evaluations: the same on every machine. Time and memory are not measured, so results stay deterministic."
+}

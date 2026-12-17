@@ -1,0 +1,13 @@
+{
+  "entry": "src/ema_cross.glot",
+  "tests": [
+    {
+      "name": "crosses up on the sample bars",
+      "line": 24
+    },
+    {
+      "name": "no entry without a stop",
+      "line": 31
+    }
+  ]
+}
