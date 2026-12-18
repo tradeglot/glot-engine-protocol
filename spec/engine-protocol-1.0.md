@@ -78,6 +78,24 @@ Compatibility: 1.x minor versions only add optional fields, optional methods and
 
 Reserved, not served in Phase 1 (the engine answers `MethodNotFound`): `package/publish` (marketplace, Phase 2), every `deploy/*` method (live runner, Phase 2). When served in Phase 2, `deploy/*` accepts only `caller = "user"` with a fresh user gesture token (§6).
 
+### 4.1 Package files (`packageFiles`)
+
+`backtest/run`, `profile/run` and the analyses that take the `backtest/run` parameters accept an optional `packageFiles`: the files of the program's package that the run reads, such as a model for `ml.load`, a scaler for `ml.scaler.load` or a fixture for `fixture.from_csv` ([`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §1.2, §4.3). The engine reads no disk ([spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-0.3.md) §12), so the front end sends the bytes.
+
+- Shape: an array of `{ "path": "<relative path>", "base64": "<content>" }` (schema `PackageFile`). A `.glotml` model travels as its parts, for example `models/filter.glotml/model.onnx`, `models/filter.glotml/meta.json`, `models/filter.glotml/scaler.json`.
+- `path`: relative, `/` separators, no leading `/`, no empty, `.` or `..` segment, no `\` or `:`, at most 255 bytes in UTF-8. Each path appears once.
+- `base64`: standard base64 (RFC 4648 §4) with `=` padding.
+- Caps, as for the `.glotpkg` container: at most 4,096 entries and 256 MiB of decoded content in all. The message limit of §2 (16 MiB of JSON) still applies to the whole request, and base64 text counts against it.
+- A body outside these rules fails with `InvalidParams` (-32602) and a message that starts with `packageFiles:`. Absent means the run has no package files; a program that then reads one fails as it would on a missing file.
+
+### 4.2 Resource level (`resourceLevel`)
+
+`backtest/run`, `profile/run` and the analyses that take the `backtest/run` parameters accept an optional `resourceLevel`, an integer from 1 to 3: the resource level whose limits apply to the run ([spec](https://github.com/tradeglot/glot-spec/blob/main/spec/glot-spec-0.3.md) §13: compute steps per bar, memory, history, `data.series`, `universe` size).
+
+- When absent, the engine decides. A local engine (desktop, browser, CLI) applies level 3, because a local run uses no server capacity; a hosted service applies the level its own policy gives the caller. The spec does not fix which level a hosted account gets.
+- Limits only decide whether a run can start or go on (`LimitExceeded`, `GLT-E0401`, or `GLT-E0402` for `universe`); they never change results. `resourceLevel` is therefore not part of the run contract (§8): the same run at two levels that both allow it gives the same report.
+- A value outside 1 to 3 fails with `InvalidParams`. Whether a hosted service accepts a level above the one it would choose is service policy.
+
 ## 5. Frame schemas
 
 | Schema name | Columns (Arrow type)                                                                                                                                                      |
@@ -130,3 +148,5 @@ Every result that comes from running code (`backtest/*`, `test/run`, `replay/ope
 - `data/import` and `data/datasets` added; needed for the Markets screen and CSV import.
 - `replay/vars` and `replay/close` added; `debug/dap` custom requests `tickStep` and `gotoBar` added next to `barStep` and `inspectAtBar`.
 - Engine error codes in the -33001 to -33008 range.
+- `packageFiles` (§4.1) carries files inline; a model close to the 50 MB `model.onnx` cap does not fit the 16 MiB message limit of §2. A frame or a `workspace/readFile` path for large package files is open.
+- `resourceLevel` (§4.2) added: optional, default chosen by the engine.

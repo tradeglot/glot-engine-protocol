@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "caller": "user",
+    "progressToken": "bt-2"
+  },
+  "entry": "src/ml_filter.glot",
+  "data": {
+    "dataset": "tg-sample-fx-2024",
+    "symbol": "TG:FX:XAUUSD",
+    "timeframe": "H1",
+    "from": 1704067200000,
+    "to": 1735689600000
+  },
+  "inputs": {
+    "threshold": 0.6
+  },
+  "seed": 1,
+  "resourceLevel": 2,
+  "packageFiles": [
+    {
+      "path": "models/filter.glotml/model.onnx",
+      "base64": "c2FtcGxlIG1vZGVsIGJ5dGVzLCBub3QgYSByZWFsIG1vZGVs"
+    },
+    {
+      "path": "models/filter.glotml/meta.json",
+      "base64": "eyJpbnB1dHMiOlsicnNpIiwiYXRyIl0sIm91dHB1dHMiOlsicF91cCJdfQ=="
+    },
+    {
+      "path": "models/filter.glotml/scaler.json",
+      "base64": "eyJtZWFuIjpbNTAuMCwxLjJdLCJzY2FsZSI6WzEwLjAsMC40XX0="
+    }
+  ]
+}

@@ -114,13 +114,38 @@ export interface ImportDataResult {
   timeframe: string;
 }
 
+/** One file of the program's package sent with a run (spec §4.1, schema `PackageFile`). */
+export interface PackageFile {
+  /** Relative `/` path inside the package, no `.` or `..` segment, at most 255 bytes. */
+  path: string;
+  /** Content as standard base64 with `=` padding. */
+  base64: string;
+}
+
+/** Caps on `packageFiles` (spec §4.1); the 16 MiB message limit of §2 still applies. */
+export const PACKAGE_FILE_LIMITS = {
+  maxEntries: 4_096,
+  maxPathBytes: 255,
+  maxTotalBytes: 256 * 1024 * 1024,
+} as const;
+
+/** Resource level whose limits apply to a run (spec §4.2; the Glot spec §13). */
+export type ResourceLevel = 1 | 2 | 3;
+
 export interface BacktestParams {
   entry: string;
   data: { dataset: string; symbol: string; timeframe: string; from: number; to: number };
   split?: { inSamplePct?: number; gapBars?: number; mode?: "tail" };
   inputs?: Record<string, unknown>;
   seed?: number;
+  /** Package files the run reads, such as ML models (spec §4.1). */
+  packageFiles?: PackageFile[];
+  /** Limits to apply; when absent the engine decides (spec §4.2). */
+  resourceLevel?: ResourceLevel;
 }
+
+/** `profile/run` takes the same parameters as `backtest/run`. */
+export type ProfileParams = BacktestParams;
 
 export interface BacktestResult {
   runId: string;

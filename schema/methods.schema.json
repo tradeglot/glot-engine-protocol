@@ -353,6 +353,39 @@
             "enum": ["trades/1", "equity/1", "series/1"]
           },
           "description": "Frames to send with the result"
+        },
+        "packageFiles": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/PackageFile"
+          },
+          "description": "Optional. Files of the program's package that the run reads (ML models, scalers, test fixtures), sent as bytes because the engine reads no disk. Paths are unique; at most 256 MiB decoded in all (spec §4.1)."
+        },
+        "resourceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Optional. The resource level whose limits apply (spec §4.2). When absent the engine decides: level 3 for a local engine, the service's own policy for a hosted one."
+        }
+      },
+      "additionalProperties": false
+    },
+    "PackageFile": {
+      "type": "object",
+      "required": ["path", "base64"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255,
+          "pattern": "^(?!\\.\\.?(/|$))(?!.*/\\.\\.?(/|$))[^/\\\\:]+(/[^/\\\\:]+)*$",
+          "description": "Relative path inside the package with / separators: no leading /, no empty, . or .. segment, no \\ or :; at most 255 bytes in UTF-8"
+        },
+        "base64": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$",
+          "description": "File content, standard base64 (RFC 4648 section 4) with = padding"
         }
       },
       "additionalProperties": false
