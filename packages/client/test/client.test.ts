@@ -54,4 +54,26 @@ describe("EngineClient", () => {
       { id: 1, result: 2 },
     ]);
   });
+
+  it("sends packageFiles and resourceLevel with backtest/run unchanged", async () => {
+    const seen: any[] = [];
+    const client = new EngineClient(
+      new InProcessTransport(
+        fakeEngine((m) => {
+          seen.push(m);
+          return { runId: "r1", report: {} };
+        }),
+      ),
+    );
+    const packageFiles = [{ path: "models/m.glotml/model.onnx", base64: "Zm9v" }];
+    await client.backtest({
+      entry: "main.glot",
+      data: { dataset: "d", symbol: "TG:FX:XAUUSD", timeframe: "H1", from: 0, to: 1 },
+      packageFiles,
+      resourceLevel: 2,
+    });
+    expect(seen[0].method).toBe("backtest/run");
+    expect(seen[0].params.packageFiles).toEqual(packageFiles);
+    expect(seen[0].params.resourceLevel).toBe(2);
+  });
 });
