@@ -34,7 +34,7 @@ describe("the schema refuses bodies the spec forbids", () => {
 
   it("an export to an unknown target", () => {
     const body = example("convert-export.params.json");
-    expect(validateBody("ExportParams", { ...body, target: "mql4" }).ok).toBe(false);
+    expect(validateBody("ExportParams", { ...body, target: "ctrader" }).ok).toBe(false);
   });
 
   it("an unknown binding", () => {

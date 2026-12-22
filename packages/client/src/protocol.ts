@@ -186,7 +186,7 @@ export interface ConvertResult {
 
 export type ConvertLanguage = "pine" | "mql5" | "mql4";
 
-export type ExportTarget = "pine-v6" | "mql5";
+export type ExportTarget = "pine-v6" | "mql5" | "mql4";
 
 /** `convert/export` params (methods.schema.json `ExportParams`). */
 export interface ExportParams {
