@@ -185,3 +185,37 @@ export interface ConvertResult {
 }
 
 export type ConvertLanguage = "pine" | "mql5" | "mql4";
+
+export type ExportTarget = "pine-v6" | "mql5";
+
+/** `convert/export` params (methods.schema.json `ExportParams`). */
+export interface ExportParams {
+  /** Glot source. */
+  source: string;
+  target: ExportTarget;
+}
+
+/** One export report line: a construct that needs attention on the target. */
+export interface ExportItem {
+  /** 1-based Glot line; 0 is about the whole program. */
+  line: number;
+  code: string | null;
+  /** `approx` can differ on the target, `none` left a TODO in the code, `note` is information. */
+  level: "approx" | "none" | "note";
+  message: string;
+}
+
+/** `convert/export` result (methods.schema.json `ExportResult`). */
+export interface ExportResult {
+  target: ExportTarget;
+  code: string;
+  exportId: string;
+  summary: {
+    statements: number;
+    approx: number;
+    none: number;
+    /** False while a TODO stands in the code. */
+    complete: boolean;
+  };
+  items: ExportItem[];
+}

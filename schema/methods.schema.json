@@ -408,6 +408,55 @@
         }
       }
     },
+    "ExportParams": {
+      "type": "object",
+      "required": ["source", "target"],
+      "properties": {
+        "_meta": { "$ref": "#/$defs/Meta" },
+        "source": { "type": "string", "maxLength": 1048576, "description": "Glot source" },
+        "target": { "enum": ["pine-v6", "mql5"] }
+      },
+      "additionalProperties": false
+    },
+    "ExportResult": {
+      "type": "object",
+      "required": ["target", "code", "exportId", "summary", "items"],
+      "properties": {
+        "target": { "enum": ["pine-v6", "mql5"] },
+        "code": { "type": "string", "description": "Source in the target language" },
+        "exportId": { "type": "string" },
+        "summary": {
+          "type": "object",
+          "required": ["statements", "approx", "none", "complete"],
+          "properties": {
+            "statements": { "type": "integer", "minimum": 0 },
+            "approx": { "type": "integer", "minimum": 0 },
+            "none": { "type": "integer", "minimum": 0 },
+            "complete": {
+              "type": "boolean",
+              "description": "False while a TODO stands in the code"
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["line", "code", "level", "message"],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "1-based Glot line; 0 is about the whole program"
+              },
+              "code": { "type": ["string", "null"] },
+              "level": { "enum": ["approx", "none", "note"] },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
     "ConvertParams": {
       "type": "object",
       "required": ["source"],

@@ -1,0 +1,12 @@
+{
+  "target": "pine-v6",
+  "code": "// Exported from Glot by glot-export-pine 0.1.0 (source 02afbd1ef75550bf).\n// Not run or verified by TradeGlot on your broker. Trading involves risk; past results do not guarantee future results.\n//@version=6\nindicator(\"Close average\", overlay = true)\n\nlength = input.int(20)\n\naverage = ta.sma(close, length)\nplot(average, \"Average\")\n",
+  "exportId": "export-pine-02afbd1ef75550bf",
+  "summary": {
+    "statements": 3,
+    "approx": 0,
+    "none": 0,
+    "complete": true
+  },
+  "items": []
+}
