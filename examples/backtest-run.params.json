@@ -1,15 +1,20 @@
 {
-  "_meta": { "caller": "user", "progressToken": "bt-1" },
-  "entry": "src/gold_breakout.glot",
+  "entry": "src/main.glot",
   "data": {
-    "dataset": "tg-sample-fx-2024",
-    "symbol": "TG:FX:XAUUSD",
-    "timeframe": "M15",
+    "dataset": "demo-h1",
+    "symbol": "TG:CR:DEMOUSD",
+    "timeframe": "H1",
     "from": 1704067200000,
-    "to": 1735689600000
+    "to": 1704639600000
   },
-  "inputs": { "len": 20 },
-  "split": { "inSamplePct": 70, "outOfSamplePct": 30, "gapBars": 50, "mode": "tail" },
-  "seed": 1,
-  "frames": ["trades/1", "equity/1"]
+  "inputs": {
+    "slow": 8
+  },
+  "split": {
+    "inSamplePct": 70,
+    "outOfSamplePct": 30,
+    "gapBars": 0,
+    "mode": "tail"
+  },
+  "seed": 1
 }

@@ -1,0 +1,26 @@
+{
+  "entry": "src/main.glot",
+  "tests": [
+    {
+      "name": "percent of a price",
+      "line": 19,
+      "status": "pass",
+      "failures": [],
+      "error": null
+    },
+    {
+      "name": "an expectation that fails",
+      "line": 22,
+      "status": "fail",
+      "failures": [
+        {
+          "line": 23,
+          "message": "expected 3, got 2"
+        }
+      ],
+      "error": null
+    }
+  ],
+  "passed": 1,
+  "failed": 1
+}

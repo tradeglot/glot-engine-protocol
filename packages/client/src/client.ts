@@ -11,10 +11,24 @@ import {
   type ImportDataParams,
   type ImportDataResult,
   type InitializeResult,
+  type ProfileParams,
   type RpcErrorBody,
   type RpcMessage,
   type RpcResponse,
 } from "./protocol";
+import type {
+  MonteCarloParams,
+  MonteCarloResult,
+  OptimizeParams,
+  OptimizeResult,
+  ProfileResult,
+  RepaintParams,
+  RepaintResult,
+  WalkForwardParams,
+  WalkForwardResult,
+} from "./analysis";
+import type { PackParams, PackResult } from "./package";
+import type { TestListResult, TestRunResult } from "./testing";
 import type { Transport } from "./transport";
 
 export class EngineError extends Error {
@@ -95,7 +109,7 @@ export class EngineClient {
     return this.request("workspace/open", { root });
   }
 
-  /** Sent as a request (draft), so callers can await it; the spec lists it as a notification. */
+  /** Sent as a request, so callers can await it; the spec also allows a notification. */
   filesChanged(changes: FileChange[]): Promise<unknown> {
     return this.request("workspace/files.changed", { changes });
   }
@@ -104,14 +118,52 @@ export class EngineClient {
     return this.request("compile/check", { files });
   }
 
-  /** Registers a CSV file of the workspace as a dataset (draft shape). */
+  /** Registers a CSV file of the workspace as a dataset. */
   importData(params: ImportDataParams): Promise<ImportDataResult> {
     return this.request("data/import", { ...params });
   }
 
-  /** Runs one backtest; the result holds a glot-report 1.0 document. */
+  /** Runs one backtest; the result holds a glot-report document. */
   backtest(params: BacktestParams): Promise<BacktestResult> {
     return this.request("backtest/run", { ...params });
+  }
+
+  /** True when the engine lists `method`; ask before calling an optional method (spec §4). */
+  serves(method: string): boolean {
+    return this.info?.capabilities.methods.includes(method) ?? false;
+  }
+
+  optimize(params: OptimizeParams): Promise<OptimizeResult> {
+    return this.request("backtest/optimize", { ...params });
+  }
+
+  walkForward(params: WalkForwardParams): Promise<WalkForwardResult> {
+    return this.request("backtest/walkForward", { ...params });
+  }
+
+  monteCarlo(params: MonteCarloParams): Promise<MonteCarloResult> {
+    return this.request("backtest/monteCarlo", { ...params });
+  }
+
+  repaintCheck(params: RepaintParams): Promise<RepaintResult> {
+    return this.request("backtest/repaintCheck", { ...params });
+  }
+
+  profile(params: ProfileParams): Promise<ProfileResult> {
+    return this.request("profile/run", { ...params });
+  }
+
+  listTests(entry: string): Promise<TestListResult> {
+    return this.request("test/list", { entry });
+  }
+
+  /** Runs the `test` blocks of one file, or the one called `name`. */
+  runTests(entry: string, name?: string): Promise<TestRunResult> {
+    return this.request("test/run", name === undefined ? { entry } : { entry, name });
+  }
+
+  pack(params: PackParams): Promise<PackResult> {
+    return this.request("package/pack", { ...params });
   }
 
   /** One LSP message in the `lsp/message` envelope; returns the server's reply and notifications. */

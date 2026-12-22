@@ -1,0 +1,7 @@
+{
+  "code": -33007,
+  "message": "src/endless.glot: bar 0: loop ran more than 1,000,000 times (GLT-E0401)",
+  "data": {
+    "glt": "GLT-E0401"
+  }
+}

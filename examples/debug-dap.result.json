@@ -1,0 +1,24 @@
+{
+  "messages": [
+    {
+      "seq": 1,
+      "type": "response",
+      "request_seq": 1,
+      "command": "initialize",
+      "success": true,
+      "body": {
+        "supportsConfigurationDoneRequest": true,
+        "supportsDataBreakpoints": true,
+        "supportsStepBack": true,
+        "supportsEvaluateForHovers": true,
+        "supportsTerminateRequest": true
+      }
+    },
+    {
+      "seq": 2,
+      "type": "event",
+      "event": "initialized",
+      "body": {}
+    }
+  ]
+}

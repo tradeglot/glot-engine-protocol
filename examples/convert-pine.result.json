@@ -1,0 +1,34 @@
+{
+  "glot": "glot 1.0\n\nindicator \"EMA cross\" (overlay = true)\n\ninput fastLen = 9 (title = \"Fast length\")\ninput slowLen = 21 (title = \"Slow length\")\nlet fast = ta.ema(close, fastLen)\nlet slow = ta.ema(close, slowLen)\n// not converted: delta = request.footprint(100, 70)\nplot(fast, \"Fast\", color = color.up)\nplot(slow, \"Slow\", color = color.down)\n",
+  "reportId": "conv-pine-8bf5f44b75532224",
+  "summary": {
+    "converted": 7,
+    "warnings": 0,
+    "notConverted": 1,
+    "compatUsed": [],
+    "aiAssistedLines": 0,
+    "needsFix": 1,
+    "behaviorChanges": 0,
+    "displayNotes": 0
+  },
+  "lineMap": [
+    [2, 3],
+    [3, 5],
+    [4, 6],
+    [5, 7],
+    [6, 8],
+    [7, 9],
+    [8, 10],
+    [9, 11]
+  ],
+  "items": [
+    {
+      "line": 7,
+      "code": "GLT-C0309",
+      "severity": "not_converted",
+      "group": "needs_fix",
+      "message": "`request.footprint`: volume footprints need order-flow data",
+      "hint": "rewrite this line by hand in Glot, or ask the AI assistant to; the rest of the script still converts"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "file": "data/demo-h1.csv",
+  "dataset": "demo-h1",
+  "symbol": "TG:CR:DEMOUSD",
+  "timeframe": "H1",
+  "profile": {
+    "commissionPct": "0.05",
+    "spread": "0.02",
+    "slippage": "0.01",
+    "capital": "10000",
+    "currency": "USD",
+    "point": "0.01",
+    "qtyStep": "0.01"
+  }
+}

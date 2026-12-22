@@ -1,0 +1,10 @@
+{
+  "message": {
+    "seq": 1,
+    "type": "request",
+    "command": "initialize",
+    "arguments": {
+      "adapterID": "glot"
+    }
+  }
+}

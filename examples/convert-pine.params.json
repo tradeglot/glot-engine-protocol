@@ -1,0 +1,4 @@
+{
+  "source": "//@version=6\nindicator(\"EMA cross\", overlay = true)\nfastLen = input.int(9, \"Fast length\")\nslowLen = input.int(21, \"Slow length\")\nfast = ta.ema(close, fastLen)\nslow = ta.ema(close, slowLen)\ndelta = request.footprint(100, 70)\nplot(fast, \"Fast\", color = color.blue)\nplot(slow, \"Slow\", color = color.orange)\n",
+  "sizeMode": "close_to_original"
+}

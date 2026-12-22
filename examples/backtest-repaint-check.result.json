@@ -1,0 +1,7 @@
+{
+  "checkedBars": 20,
+  "status": "pass",
+  "mode": "closed_bar_replay",
+  "diffs": [],
+  "note": "Each checked bar is replayed with only the bars up to it. The tick-by-tick check arrives with tick data."
+}

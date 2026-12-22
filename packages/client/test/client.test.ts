@@ -76,4 +76,45 @@ describe("EngineClient", () => {
     expect(seen[0].params.packageFiles).toEqual(packageFiles);
     expect(seen[0].params.resourceLevel).toBe(2);
   });
+
+  it("maps each typed helper to its method and knows which are served", async () => {
+    const seen: any[] = [];
+    const client = new EngineClient(
+      new InProcessTransport(
+        fakeEngine((m) => {
+          seen.push(m);
+          return { capabilities: { methods: ["backtest/run", "test/run"] } };
+        }),
+      ),
+    );
+    await client.start({ name: "t", version: "1" });
+    expect([client.serves("test/run"), client.serves("package/pack")]).toEqual([true, false]);
+    seen.length = 0;
+    const run = {
+      entry: "main.glot",
+      data: { dataset: "d", symbol: "TG:FX:XAUUSD", timeframe: "H1", from: 0, to: 1 },
+    };
+    await client.optimize({ ...run, ranges: { len: { from: 1, to: 3, step: 1 } } });
+    await client.walkForward({ ...run, windows: 2, trainBars: 10, stepBars: 5 });
+    await client.monteCarlo({ pnl: [1, -1], capital: "1000" });
+    await client.repaintCheck(run);
+    await client.profile(run);
+    await client.listTests("main.glot");
+    await client.runTests("main.glot");
+    await client.runTests("main.glot", "one");
+    await client.pack({ entry: "main.glot", name: "demo/a", version: "1.0.0" });
+    expect(seen.map((m) => m.method)).toEqual([
+      "backtest/optimize",
+      "backtest/walkForward",
+      "backtest/monteCarlo",
+      "backtest/repaintCheck",
+      "profile/run",
+      "test/list",
+      "test/run",
+      "test/run",
+      "package/pack",
+    ]);
+    expect("name" in seen[6].params).toBe(false);
+    expect(seen[7].params.name).toBe("one");
+  });
 });

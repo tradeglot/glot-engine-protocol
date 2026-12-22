@@ -1,13 +1,13 @@
 {
-  "entry": "src/ema_cross.glot",
+  "entry": "src/main.glot",
   "tests": [
     {
-      "name": "crosses up on the sample bars",
-      "line": 24
+      "name": "percent of a price",
+      "line": 19
     },
     {
-      "name": "no entry without a stop",
-      "line": 31
+      "name": "an expectation that fails",
+      "line": 22
     }
   ]
 }
