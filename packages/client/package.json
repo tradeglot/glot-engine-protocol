@@ -1,6 +1,6 @@
 {
   "name": "@tradeglot/engine-protocol-client",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Client for the Glot Engine Protocol 1.0 (JSON-RPC 2.0 over stdio or postMessage)",
   "license": "Apache-2.0",
   "private": true,

@@ -1,0 +1,202 @@
+{
+  "windows": [
+    {
+      "window": 1,
+      "train": {
+        "from": 1704067200000,
+        "to": 1704351600000
+      },
+      "test": {
+        "from": 1704355200000,
+        "to": 1704495600000
+      },
+      "inputs": {
+        "fast": 2
+      },
+      "inSample": {
+        "from": 1704067200000,
+        "to": 1704351600000,
+        "trades": 4,
+        "netProfit": {
+          "amount": "238283.52",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "238283.52",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "profitFactor": null,
+        "winRate": 1.0,
+        "expectancyR": 1.2735999200764896,
+        "expectancyMoney": {
+          "amount": "59570.88",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "248499.71",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.5621541607002127,
+        "recoveryFactor": 0.9588885157339724,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 0,
+        "avgHoldingBars": 8.0,
+        "avgWin": {
+          "amount": "59570.88",
+          "currency": "USD"
+        }
+      },
+      "outOfSample": {
+        "from": 1704355200000,
+        "to": 1704495600000,
+        "trades": 3,
+        "netProfit": {
+          "amount": "1931380.55",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "1931380.55",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "profitFactor": null,
+        "winRate": 1.0,
+        "expectancyR": 1.138392509621373,
+        "expectancyMoney": {
+          "amount": "643793.52",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "1258723.52",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.6088558021254384,
+        "recoveryFactor": 1.5343961755929885,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 0,
+        "avgHoldingBars": 7.666666666666667,
+        "avgWin": {
+          "amount": "643793.52",
+          "currency": "USD"
+        }
+      }
+    },
+    {
+      "window": 2,
+      "train": {
+        "from": 1704211200000,
+        "to": 1704495600000
+      },
+      "test": {
+        "from": 1704499200000,
+        "to": 1704639600000
+      },
+      "inputs": {
+        "fast": 2
+      },
+      "inSample": {
+        "from": 1704211200000,
+        "to": 1704495600000,
+        "trades": 4,
+        "netProfit": {
+          "amount": "165930.83",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "165930.83",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "profitFactor": null,
+        "winRate": 1.0,
+        "expectancyR": 1.1047973361963157,
+        "expectancyMoney": {
+          "amount": "41482.71",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "101597.44",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.6088558100014926,
+        "recoveryFactor": 1.633218686541764,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 0,
+        "avgHoldingBars": 7.75,
+        "avgWin": {
+          "amount": "41482.71",
+          "currency": "USD"
+        }
+      },
+      "outOfSample": {
+        "from": 1704499200000,
+        "to": 1704639600000,
+        "trades": 3,
+        "netProfit": {
+          "amount": "5390808.68",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "5390808.68",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "profitFactor": null,
+        "winRate": 1.0,
+        "expectancyR": 2.2086916673021535,
+        "expectancyMoney": {
+          "amount": "1796936.23",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "905363.98",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.4085700789626271,
+        "recoveryFactor": 5.95429991513719,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 0,
+        "avgHoldingBars": 6.333333333333333,
+        "avgWin": {
+          "amount": "1796936.23",
+          "currency": "USD"
+        }
+      }
+    }
+  ],
+  "anchored": false,
+  "trainBars": 80,
+  "stepBars": 40,
+  "metric": "netProfit",
+  "trialsPerWindow": 3,
+  "outOfSampleNetProfit": 7322189.2299999995,
+  "inSampleNetProfit": 404214.35,
+  "efficiency": 36.693716840569536,
+  "equity": [
+    {
+      "time": 1704495600000,
+      "netProfit": 1931380.55
+    },
+    {
+      "time": 1704639600000,
+      "netProfit": 7322189.2299999995
+    }
+  ]
+}

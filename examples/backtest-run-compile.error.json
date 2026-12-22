@@ -1,0 +1,26 @@
+{
+  "code": -33006,
+  "message": "src/broken.glot: 1 checker error(s); first src/broken.glot:5:5: error GLT-E0001: expected a name, found `=` (fix: Fix the source at the reported line and column)",
+  "data": {
+    "glt": "GLT-E0001",
+    "diagnostics": [
+      {
+        "file": "src/broken.glot",
+        "range": {
+          "startLine": 5,
+          "startColumn": 5,
+          "endLine": 5,
+          "endColumn": 6
+        },
+        "severity": "error",
+        "code": "GLT-E0001",
+        "message": "expected a name, found `=`",
+        "fixes": [
+          {
+            "title": "Fix the source at the reported line and column"
+          }
+        ]
+      }
+    ]
+  }
+}

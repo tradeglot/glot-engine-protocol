@@ -1,26 +1,55 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { validateBody } from "../src";
+import { methodBodies, validateBody } from "../src";
 
 const example = (name: string) =>
   JSON.parse(readFileSync(new URL(`../../../examples/${name}`, import.meta.url), "utf8"));
 
+const files = readdirSync(new URL("../../../examples/", import.meta.url));
+/** "backtest-walk-forward.params.json" is a params body of "backtest/walkForward". */
+const methodOf = (file: string): string | undefined => {
+  const slug = (m: string) =>
+    m.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/[/.]/g, "-");
+  const name = file.split(".")[0] ?? "";
+  return Object.keys(methodBodies)
+    .filter((m) => name === slug(m) || name.startsWith(`${slug(m)}-`))
+    .sort((a, b) => b.length - a.length)[0];
+};
+
 describe("examples validate against the methods schema", () => {
-  it.each([
-    ["engine-initialize.params.json", "InitializeParams"],
-    ["engine-initialize.result.json", "InitializeResult"],
-    ["backtest-run.params.json", "BacktestRunParams"],
-    ["backtest-run.params.json", "ProfileRunParams"],
-    ["backtest-run-package-files.params.json", "BacktestRunParams"],
-    ["backtest-run-package-files.params.json", "ProfileRunParams"],
-    ["test-list.params.json", "TestListParams"],
-    ["test-list.result.json", "TestListResult"],
-    ["profile-run.result.json", "ProfileRunResult"],
-    ["convert-export.params.json", "ExportParams"],
-    ["convert-export.result.json", "ExportResult"],
-  ])("%s is a valid %s", (file, def) => {
-    const r = validateBody(def, example(file));
-    expect(r.errors).toEqual([]);
+  it.each(files)("%s", (file) => {
+    const kind = file.split(".")[1];
+    const bodies = methodBodies[methodOf(file) ?? ""];
+    if (kind === "error") {
+      expect(validateBody("ErrorData", example(file).data).errors).toEqual([]);
+      return;
+    }
+    const def = kind === "params" ? bodies?.params : bodies?.result;
+    expect(def, `no body definition for ${file}`).toBeDefined();
+    expect(validateBody(def as string, example(file)).errors).toEqual([]);
+  });
+
+  it("every method has an example of each of its bodies", () => {
+    const sameBodies = ["convert/mql5", "convert/mql4"]; // the shapes of convert/pine
+    const missing = Object.entries(methodBodies)
+      .filter(([m]) => !sameBodies.includes(m))
+      .flatMap(([m, b]) => Object.keys(b).map((kind) => ({ m, kind })))
+      .filter(({ m, kind }) => !files.some((f) => methodOf(f) === m && f.split(".")[1] === kind));
+    expect(missing).toEqual([]);
+  });
+
+  it("the profile takes the backtest params", () => {
+    for (const f of ["backtest-run.params.json", "backtest-run-package-files.params.json"]) {
+      expect(validateBody("ProfileRunParams", example(f)).errors).toEqual([]);
+    }
+  });
+
+  it("the example engine lists every core method and only known ones", () => {
+    const served: string[] = example("engine-initialize.result.json").capabilities.methods;
+    const lifecycle = ["engine/initialized", "engine/shutdown", "engine/exit"];
+    const core = ["workspace/open", "workspace/files.changed", "compile/check", "data/import"];
+    expect(served).toEqual(expect.arrayContaining(["engine/initialize", ...lifecycle, ...core]));
+    expect(served.filter((m) => !(m in methodBodies) && !lifecycle.includes(m))).toEqual([]);
   });
 });
 
@@ -118,5 +147,42 @@ describe("packageFiles and resourceLevel (spec §4.1, §4.2)", () => {
   it("keeps both fields optional", () => {
     const { packageFiles: _p, resourceLevel: _r, ...rest } = run;
     expect(validateBody("BacktestRunParams", rest).errors).toEqual([]);
+  });
+});
+
+describe("bodies fixed at 1.0", () => {
+  const run = example("backtest-run.params.json");
+
+  it.each(["1.0", "1.1"])("accepts reportVersion %s", (v) => {
+    expect(validateBody("BacktestRunParams", { ...run, reportVersion: v }).errors).toEqual([]);
+  });
+
+  it.each(["2.0", 1, null])("refuses reportVersion %j", (v) => {
+    expect(validateBody("BacktestRunParams", { ...run, reportVersion: v }).ok).toBe(false);
+  });
+
+  const imported = example("data-import.params.json");
+  const spread = (value: unknown) => ({ ...imported, profile: { spread: value } });
+
+  it.each(["0.35", 0.35, "0", 0])("accepts the amount %j", (v) => {
+    expect(validateBody("DataImportParams", spread(v)).errors).toEqual([]);
+  });
+
+  it.each(["0,35", "-1", -1, "", null])("refuses the amount %j", (v) => {
+    expect(validateBody("DataImportParams", spread(v)).ok).toBe(false);
+  });
+
+  it("refuses a changed file with neither content nor deleted", () => {
+    const change = { changes: [{ path: "a.glot" }] };
+    expect(validateBody("FilesChangedParams", change).ok).toBe(false);
+  });
+
+  it("refuses a misspelled parameter", () => {
+    expect(validateBody("BacktestRunParams", { ...run, sede: 1 }).ok).toBe(false);
+  });
+
+  it("accepts unknown fields in a result", () => {
+    const result = { ...example("workspace-open.result.json"), later: true };
+    expect(validateBody("WorkspaceOpenResult", result).errors).toEqual([]);
   });
 });

@@ -2,7 +2,88 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://schemas.tradeglot.com/engine-protocol/1.0/methods.schema.json",
   "title": "Glot Engine Protocol 1.0: message bodies",
-  "description": "Draft 0.1. Params and results of the Phase 1 methods. Spec: engine-protocol-1.0.md. Validate a message body with $defs/<Method>Params or $defs/<Method>Result.",
+  "description": "Params and results of the methods in spec/engine-protocol-1.0.md §4. `x-methods` names the definition of each method's bodies; a method without a `result` there answers `null`.",
+  "x-methods": {
+    "engine/initialize": {
+      "params": "InitializeParams",
+      "result": "InitializeResult"
+    },
+    "workspace/open": {
+      "params": "WorkspaceOpenParams",
+      "result": "WorkspaceOpenResult"
+    },
+    "workspace/files.changed": {
+      "params": "FilesChangedParams"
+    },
+    "compile/check": {
+      "params": "CompileCheckParams",
+      "result": "CompileCheckResult"
+    },
+    "data/import": {
+      "params": "DataImportParams",
+      "result": "DataImportResult"
+    },
+    "backtest/run": {
+      "params": "BacktestRunParams",
+      "result": "BacktestRunResult"
+    },
+    "backtest/optimize": {
+      "params": "BacktestOptimizeParams",
+      "result": "BacktestOptimizeResult"
+    },
+    "backtest/walkForward": {
+      "params": "BacktestWalkForwardParams",
+      "result": "BacktestWalkForwardResult"
+    },
+    "backtest/monteCarlo": {
+      "params": "BacktestMonteCarloParams",
+      "result": "BacktestMonteCarloResult"
+    },
+    "backtest/repaintCheck": {
+      "params": "BacktestRepaintCheckParams",
+      "result": "BacktestRepaintCheckResult"
+    },
+    "profile/run": {
+      "params": "ProfileRunParams",
+      "result": "ProfileRunResult"
+    },
+    "test/run": {
+      "params": "TestRunParams",
+      "result": "TestRunResult"
+    },
+    "test/list": {
+      "params": "TestListParams",
+      "result": "TestListResult"
+    },
+    "package/pack": {
+      "params": "PackagePackParams",
+      "result": "PackagePackResult"
+    },
+    "lsp/message": {
+      "params": "EnvelopeParams",
+      "result": "EnvelopeResult"
+    },
+    "debug/dap": {
+      "params": "EnvelopeParams",
+      "result": "EnvelopeResult"
+    },
+    "convert/pine": {
+      "params": "ConvertParams",
+      "result": "ConvertResult"
+    },
+    "convert/mql5": {
+      "params": "ConvertParams",
+      "result": "ConvertResult"
+    },
+    "convert/mql4": {
+      "params": "ConvertParams",
+      "result": "ConvertResult"
+    },
+    "convert/export": {
+      "params": "ExportParams",
+      "result": "ExportResult"
+    }
+  },
   "$defs": {
     "Time": {
       "type": "integer",
@@ -147,12 +228,19 @@
         },
         "message": {
           "type": "string",
-          "description": "In the locale asked for in initialize"
+          "description": "In the locale asked for in initialize when the engine has it, else English"
         },
         "fixes": {
           "type": "array",
           "items": {
-            "type": "object"
+            "type": "object",
+            "required": ["title"],
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Suggested fix from the error-code registry"
+              }
+            }
           }
         }
       }
@@ -189,7 +277,8 @@
         },
         "locale": {
           "enum": ["en", "vi"],
-          "default": "en"
+          "default": "en",
+          "description": "Wanted message language; an engine without it answers in English"
         }
       },
       "additionalProperties": false
@@ -223,11 +312,18 @@
             },
             "simd": {
               "type": "boolean"
+            },
+            "frames": {
+              "type": "array",
+              "items": {
+                "enum": ["bars/1", "series/1", "equity/1", "trades/1"]
+              },
+              "uniqueItems": true,
+              "description": "Arrow frame schemas this engine can send (spec §5); absent means none"
             }
           }
         }
-      },
-      "additionalProperties": false
+      }
     },
     "CompileCheckParams": {
       "type": "object",
@@ -242,6 +338,12 @@
             "type": "string"
           },
           "minItems": 1
+        },
+        "resourceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Optional. The resource level whose limits apply (spec §4.2)"
         }
       },
       "additionalProperties": false
@@ -255,32 +357,6 @@
           "items": {
             "$ref": "#/$defs/Diagnostic"
           }
-        }
-      }
-    },
-    "CompileBuildResult": {
-      "type": "object",
-      "required": ["packageHash", "compilerVersion", "diagnostics", "cost"],
-      "properties": {
-        "packageHash": {
-          "$ref": "#/$defs/Sha256"
-        },
-        "compilerVersion": {
-          "type": "string"
-        },
-        "diagnostics": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/Diagnostic"
-          }
-        },
-        "cost": {
-          "$ref": "https://schemas.tradeglot.com/glotpkg/1/manifest.schema.json#/$defs/Cost"
-        },
-        "portabilityScore": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 100
         }
       }
     },
@@ -352,7 +428,7 @@
           "items": {
             "enum": ["trades/1", "equity/1", "series/1"]
           },
-          "description": "Frames to send with the result"
+          "description": "Optional. Frames to send with the result, from capabilities.frames; an engine that sends none ignores it"
         },
         "packageFiles": {
           "type": "array",
@@ -367,6 +443,11 @@
           "minimum": 1,
           "maximum": 3,
           "description": "Optional. The resource level whose limits apply (spec §4.2). When absent the engine decides: level 3 for a local engine, the service's own policy for a hosted one."
+        },
+        "reportVersion": {
+          "enum": ["1.0", "1.1"],
+          "default": "1.0",
+          "description": "Optional. glot-report version of the result (spec §4.4)"
         }
       },
       "additionalProperties": false
@@ -398,7 +479,8 @@
           "type": "string"
         },
         "report": {
-          "$ref": "https://schemas.tradeglot.com/glot-report/1.0/glot-report.schema.json"
+          "$ref": "https://schemas.tradeglot.com/glot-report/1.0/glot-report.schema.json",
+          "description": "A glot-report document (repository glot-report-schema)"
         },
         "frames": {
           "type": "array",
@@ -412,9 +494,17 @@
       "type": "object",
       "required": ["source", "target"],
       "properties": {
-        "_meta": { "$ref": "#/$defs/Meta" },
-        "source": { "type": "string", "maxLength": 1048576, "description": "Glot source" },
-        "target": { "enum": ["pine-v6", "mql5", "mql4"] }
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 1048576,
+          "description": "Glot source"
+        },
+        "target": {
+          "enum": ["pine-v6", "mql5", "mql4"]
+        }
       },
       "additionalProperties": false
     },
@@ -422,16 +512,32 @@
       "type": "object",
       "required": ["target", "code", "exportId", "summary", "items"],
       "properties": {
-        "target": { "enum": ["pine-v6", "mql5", "mql4"] },
-        "code": { "type": "string", "description": "Source in the target language" },
-        "exportId": { "type": "string" },
+        "target": {
+          "enum": ["pine-v6", "mql5", "mql4"]
+        },
+        "code": {
+          "type": "string",
+          "description": "Source in the target language"
+        },
+        "exportId": {
+          "type": "string"
+        },
         "summary": {
           "type": "object",
           "required": ["statements", "approx", "none", "complete"],
           "properties": {
-            "statements": { "type": "integer", "minimum": 0 },
-            "approx": { "type": "integer", "minimum": 0 },
-            "none": { "type": "integer", "minimum": 0 },
+            "statements": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "approx": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "none": {
+              "type": "integer",
+              "minimum": 0
+            },
             "complete": {
               "type": "boolean",
               "description": "False while a TODO stands in the code"
@@ -449,9 +555,15 @@
                 "minimum": 0,
                 "description": "1-based Glot line; 0 is about the whole program"
               },
-              "code": { "type": ["string", "null"] },
-              "level": { "enum": ["approx", "none", "note"] },
-              "message": { "type": "string" }
+              "code": {
+                "type": ["string", "null"]
+              },
+              "level": {
+                "enum": ["approx", "none", "note"]
+              },
+              "message": {
+                "type": "string"
+              }
             }
           }
         }
@@ -470,23 +582,24 @@
         },
         "languageVersion": {
           "type": "string",
-          "description": "Pine: v4 | v5 | v6 | auto; MQL: ignored"
+          "description": "Hint. Pine: v4 | v5 | v6 | auto; MQL: ignored"
         },
         "sizeMode": {
           "enum": ["close_to_original", "portable"],
-          "default": "close_to_original"
+          "default": "close_to_original",
+          "description": "Hint"
         },
         "allowAiRepair": {
           "type": "boolean",
           "default": false,
-          "description": "Decision 1.15: AI-written lines are marked and listed"
+          "description": "Hint. AI-written lines are always marked and counted in aiAssistedLines"
         }
       },
       "additionalProperties": false
     },
     "ConvertResult": {
       "type": "object",
-      "required": ["glot", "reportId", "summary"],
+      "required": ["glot", "reportId", "summary", "items"],
       "properties": {
         "glot": {
           "type": "string"
@@ -515,6 +628,18 @@
             },
             "aiAssistedLines": {
               "type": "integer"
+            },
+            "needsFix": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "behaviorChanges": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "displayNotes": {
+              "type": "integer",
+              "minimum": 0
             }
           }
         },
@@ -529,39 +654,33 @@
             "maxItems": 2
           },
           "description": "Pairs [sourceLine, glotLine] for the side-by-side view"
-        }
-      }
-    },
-    "TestRunResult": {
-      "type": "object",
-      "required": ["runContract", "tests"],
-      "properties": {
-        "runContract": {
-          "$ref": "#/$defs/RunContract"
         },
-        "tests": {
+        "items": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["name", "file", "status", "durationMs"],
+            "required": ["line", "code", "severity", "message"],
             "properties": {
-              "name": {
-                "type": "string"
-              },
-              "file": {
-                "type": "string"
-              },
-              "status": {
-                "enum": ["passed", "failed", "timeout", "error", "skipped"]
-              },
-              "durationMs": {
-                "type": "integer"
+              "line": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "1-based source line; 0 is about the whole program"
               },
               "code": {
-                "$ref": "#/$defs/GltCode"
+                "type": ["string", "null"]
+              },
+              "severity": {
+                "enum": ["warning", "not_converted", "note"]
               },
               "message": {
                 "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "hint": {
+                "type": "string",
+                "description": "What to do about it"
               }
             }
           }
@@ -579,7 +698,8 @@
           "type": "string",
           "description": "Source file whose `test` blocks are listed"
         }
-      }
+      },
+      "additionalProperties": false
     },
     "TestListResult": {
       "type": "object",
@@ -644,7 +764,14 @@
               "minimum": 0
             },
             "maxBarTime": {
-              "$ref": "#/$defs/Time"
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/Time"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           }
         },
@@ -657,8 +784,17 @@
               "minimum": 1
             },
             "level": {
-              "type": "string",
-              "description": "Which steps-per-bar limit applied, for example local"
+              "oneOf": [
+                {
+                  "const": "local"
+                },
+                {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                }
+              ],
+              "description": "The `resourceLevel` of the request, or `local` when it was absent"
             },
             "usedPct": {
               "type": "number",
@@ -681,7 +817,8 @@
             "properties": {
               "line": {
                 "type": "integer",
-                "minimum": 1
+                "minimum": 0,
+                "description": "1-based source line; 0 is work that belongs to no line"
               },
               "steps": {
                 "type": "integer",
@@ -725,21 +862,6 @@
         }
       }
     },
-    "PackagePackResult": {
-      "type": "object",
-      "required": ["path", "packageHash", "signed"],
-      "properties": {
-        "path": {
-          "type": "string"
-        },
-        "packageHash": {
-          "$ref": "#/$defs/Sha256"
-        },
-        "signed": {
-          "type": "boolean"
-        }
-      }
-    },
     "ErrorData": {
       "type": "object",
       "properties": {
@@ -754,6 +876,1174 @@
         },
         "retryAfterSeconds": {
           "type": "integer"
+        }
+      }
+    },
+    "WorkspaceOpenParams": {
+      "type": "object",
+      "required": ["root"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "root": {
+          "type": "string",
+          "description": "Name of the project root; opaque to the engine"
+        }
+      },
+      "additionalProperties": false
+    },
+    "WorkspaceOpenResult": {
+      "type": "object",
+      "required": ["root"],
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Files the engine already holds for this root"
+        }
+      }
+    },
+    "FilesChangedParams": {
+      "type": "object",
+      "required": ["changes"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": ["path", "content"],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": ["path", "deleted"],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "deleted": {
+                    "const": true
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "NonNegativeAmount": {
+      "description": "Decimal string (preferred) or JSON number",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        }
+      ]
+    },
+    "DataProfile": {
+      "type": "object",
+      "properties": {
+        "costs": {
+          "const": "none",
+          "description": "Run without costs; the report says so"
+        },
+        "spread": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "slippage": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "commissionPct": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "capital": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z0-9]{3,5}$"
+        },
+        "point": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "qtyStep": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "minQty": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "priceBasis": {
+          "enum": ["bid", "last"]
+        },
+        "volumeKind": {
+          "enum": ["tick", "real"]
+        },
+        "license": {
+          "type": "string"
+        }
+      },
+      "description": "Account, symbol rules and costs of a dataset without a catalog entry. State at least one cost field or `costs: \"none\"`; a run on data with neither fails with GLT-E1201.",
+      "additionalProperties": false
+    },
+    "DataImportParams": {
+      "type": "object",
+      "required": ["file", "dataset", "symbol"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "file": {
+          "type": "string",
+          "description": "CSV file of the workspace"
+        },
+        "dataset": {
+          "type": "string",
+          "description": "Name for later requests"
+        },
+        "symbol": {
+          "$ref": "#/$defs/Symbol"
+        },
+        "timeframe": {
+          "$ref": "#/$defs/Timeframe"
+        },
+        "profile": {
+          "$ref": "#/$defs/DataProfile"
+        }
+      },
+      "additionalProperties": false
+    },
+    "DataImportResult": {
+      "type": "object",
+      "required": ["dataset", "bars", "from", "to", "timeframe"],
+      "properties": {
+        "dataset": {
+          "type": "string"
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "from": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeframe": {
+          "type": "string",
+          "description": "As given, or named from the bar spacing"
+        }
+      }
+    },
+    "InputValues": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean"]
+      }
+    },
+    "InputRanges": {
+      "type": "object",
+      "maxProperties": 3,
+      "additionalProperties": {
+        "type": "object",
+        "required": ["from", "to", "step"],
+        "properties": {
+          "from": {
+            "type": "number"
+          },
+          "to": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "AnalysisWarning": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "BacktestOptimizeParams": {
+      "type": "object",
+      "required": ["entry", "data", "ranges"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string",
+          "description": "Source file of the strategy or expert"
+        },
+        "data": {
+          "type": "object",
+          "required": ["dataset", "symbol", "timeframe", "from", "to"],
+          "properties": {
+            "dataset": {
+              "type": "string"
+            },
+            "symbol": {
+              "$ref": "#/$defs/Symbol"
+            },
+            "timeframe": {
+              "$ref": "#/$defs/Timeframe"
+            },
+            "from": {
+              "$ref": "#/$defs/Time"
+            },
+            "to": {
+              "$ref": "#/$defs/Time"
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        },
+        "split": {
+          "type": "object",
+          "properties": {
+            "inSamplePct": {
+              "type": "number",
+              "default": 70
+            },
+            "outOfSamplePct": {
+              "type": "number",
+              "default": 30
+            },
+            "gapBars": {
+              "type": "integer",
+              "default": 0
+            },
+            "mode": {
+              "enum": ["tail", "blocks"],
+              "default": "tail"
+            }
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "default": 1
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "enum": ["trades/1", "equity/1", "series/1"]
+          },
+          "description": "Optional. Frames to send with the result, from capabilities.frames; an engine that sends none ignores it"
+        },
+        "packageFiles": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/PackageFile"
+          },
+          "description": "Optional. Files of the program's package that the run reads (ML models, scalers, test fixtures), sent as bytes because the engine reads no disk. Paths are unique; at most 256 MiB decoded in all (spec §4.1)."
+        },
+        "resourceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Optional. The resource level whose limits apply (spec §4.2). When absent the engine decides: level 3 for a local engine, the service's own policy for a hosted one."
+        },
+        "reportVersion": {
+          "enum": ["1.0", "1.1"],
+          "default": "1.0",
+          "description": "Optional. glot-report version of the result (spec §4.4)"
+        },
+        "ranges": {
+          "$ref": "#/$defs/InputRanges",
+          "minProperties": 1
+        },
+        "metric": {
+          "enum": [
+            "netProfit",
+            "profitFactor",
+            "sharpe",
+            "sortino",
+            "recoveryFactor",
+            "winRate",
+            "expectancyR"
+          ],
+          "default": "netProfit"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BacktestOptimizeResult": {
+      "type": "object",
+      "required": ["metric", "inputs", "trials", "trialCount", "best", "report", "warnings"],
+      "properties": {
+        "metric": {
+          "enum": [
+            "netProfit",
+            "profitFactor",
+            "sharpe",
+            "sortino",
+            "recoveryFactor",
+            "winRate",
+            "expectancyR"
+          ],
+          "default": "netProfit"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "values"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "values": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          }
+        },
+        "trials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["inputs", "score", "trades"],
+            "properties": {
+              "inputs": {
+                "$ref": "#/$defs/InputValues"
+              },
+              "score": {
+                "type": ["number", "null"],
+                "description": "In-sample score; null when the metric has no value"
+              },
+              "trades": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "In-sample trades"
+              }
+            }
+          }
+        },
+        "trialCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "best": {
+          "type": "object",
+          "required": ["inputs", "score"],
+          "properties": {
+            "inputs": {
+              "$ref": "#/$defs/InputValues"
+            },
+            "score": {
+              "type": ["number", "null"]
+            }
+          }
+        },
+        "report": {
+          "type": "object",
+          "description": "The best trial's glot-report, with `trials` set to the trial count"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisWarning"
+          }
+        }
+      }
+    },
+    "BacktestWalkForwardParams": {
+      "type": "object",
+      "required": ["entry", "data", "windows", "trainBars", "stepBars"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string",
+          "description": "Source file of the strategy or expert"
+        },
+        "data": {
+          "type": "object",
+          "required": ["dataset", "symbol", "timeframe", "from", "to"],
+          "properties": {
+            "dataset": {
+              "type": "string"
+            },
+            "symbol": {
+              "$ref": "#/$defs/Symbol"
+            },
+            "timeframe": {
+              "$ref": "#/$defs/Timeframe"
+            },
+            "from": {
+              "$ref": "#/$defs/Time"
+            },
+            "to": {
+              "$ref": "#/$defs/Time"
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        },
+        "split": {
+          "type": "object",
+          "properties": {
+            "inSamplePct": {
+              "type": "number",
+              "default": 70
+            },
+            "outOfSamplePct": {
+              "type": "number",
+              "default": 30
+            },
+            "gapBars": {
+              "type": "integer",
+              "default": 0
+            },
+            "mode": {
+              "enum": ["tail", "blocks"],
+              "default": "tail"
+            }
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "default": 1
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "enum": ["trades/1", "equity/1", "series/1"]
+          },
+          "description": "Optional. Frames to send with the result, from capabilities.frames; an engine that sends none ignores it"
+        },
+        "packageFiles": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/PackageFile"
+          },
+          "description": "Optional. Files of the program's package that the run reads (ML models, scalers, test fixtures), sent as bytes because the engine reads no disk. Paths are unique; at most 256 MiB decoded in all (spec §4.1)."
+        },
+        "resourceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Optional. The resource level whose limits apply (spec §4.2). When absent the engine decides: level 3 for a local engine, the service's own policy for a hosted one."
+        },
+        "reportVersion": {
+          "enum": ["1.0", "1.1"],
+          "default": "1.0",
+          "description": "Optional. glot-report version of the result (spec §4.4)"
+        },
+        "windows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trainBars": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "stepBars": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "anchored": {
+          "type": "boolean",
+          "default": false
+        },
+        "ranges": {
+          "$ref": "#/$defs/InputRanges"
+        },
+        "metric": {
+          "enum": [
+            "netProfit",
+            "profitFactor",
+            "sharpe",
+            "sortino",
+            "recoveryFactor",
+            "winRate",
+            "expectancyR"
+          ],
+          "default": "netProfit"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BacktestWalkForwardResult": {
+      "type": "object",
+      "required": [
+        "windows",
+        "anchored",
+        "trainBars",
+        "stepBars",
+        "metric",
+        "trialsPerWindow",
+        "inSampleNetProfit",
+        "outOfSampleNetProfit",
+        "efficiency",
+        "equity"
+      ],
+      "properties": {
+        "windows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["window", "train", "test", "inputs", "inSample", "outOfSample"],
+            "properties": {
+              "window": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "train": {
+                "type": "object",
+                "required": ["from", "to"],
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/Time"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/Time"
+                  }
+                }
+              },
+              "test": {
+                "type": "object",
+                "required": ["from", "to"],
+                "properties": {
+                  "from": {
+                    "$ref": "#/$defs/Time"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/Time"
+                  }
+                }
+              },
+              "inputs": {
+                "$ref": "#/$defs/InputValues"
+              },
+              "inSample": {
+                "type": "object",
+                "description": "glot-report Metrics"
+              },
+              "outOfSample": {
+                "type": "object",
+                "description": "glot-report Metrics"
+              }
+            }
+          }
+        },
+        "anchored": {
+          "type": "boolean"
+        },
+        "trainBars": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "stepBars": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "metric": {
+          "enum": [
+            "netProfit",
+            "profitFactor",
+            "sharpe",
+            "sortino",
+            "recoveryFactor",
+            "winRate",
+            "expectancyR"
+          ],
+          "default": "netProfit"
+        },
+        "trialsPerWindow": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inSampleNetProfit": {
+          "type": "number"
+        },
+        "outOfSampleNetProfit": {
+          "type": "number"
+        },
+        "efficiency": {
+          "type": ["number", "null"],
+          "description": "Walk-forward efficiency: out-of-sample over in-sample profit per unit of time; null when the in-sample rate is 0"
+        },
+        "equity": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["time", "netProfit"],
+            "properties": {
+              "time": {
+                "$ref": "#/$defs/Time"
+              },
+              "netProfit": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "BacktestMonteCarloParams": {
+      "type": "object",
+      "required": ["capital"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "report": {
+          "type": "object",
+          "description": "A glot-report with inline `trades`"
+        },
+        "pnl": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Profit and loss per trade, instead of a report; wins over `report`"
+        },
+        "capital": {
+          "$ref": "#/$defs/NonNegativeAmount"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000,
+          "default": 1000
+        },
+        "method": {
+          "enum": ["shuffle", "bootstrap", "skip"],
+          "default": "shuffle"
+        },
+        "seed": {
+          "type": "integer",
+          "default": 1
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 99.9,
+          "default": 95
+        },
+        "ruinLevel": {
+          "type": "number",
+          "default": 50,
+          "description": "Percent of capital"
+        },
+        "skipPct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 10
+        }
+      },
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": ["report"]
+        },
+        {
+          "required": ["pnl"]
+        }
+      ]
+    },
+    "Spread": {
+      "type": "object",
+      "required": ["low", "median", "high", "histogram"],
+      "properties": {
+        "low": {
+          "type": "number"
+        },
+        "median": {
+          "type": "number"
+        },
+        "high": {
+          "type": "number"
+        },
+        "histogram": {
+          "type": "object",
+          "required": ["from", "to", "counts"],
+          "properties": {
+            "from": {
+              "type": "number"
+            },
+            "to": {
+              "type": "number"
+            },
+            "counts": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "BacktestMonteCarloResult": {
+      "type": "object",
+      "required": [
+        "method",
+        "runs",
+        "seed",
+        "basis",
+        "trades",
+        "capital",
+        "confidence",
+        "ruinLevel",
+        "original",
+        "netProfit",
+        "maxDrawdown",
+        "recoveryFactor",
+        "probabilityOfRuin",
+        "warnings"
+      ],
+      "properties": {
+        "method": {
+          "enum": ["shuffle", "bootstrap", "skip"]
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "basis": {
+          "enum": ["pnl", "r"]
+        },
+        "trades": {
+          "type": "integer",
+          "minimum": 30
+        },
+        "capital": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "number"
+        },
+        "ruinLevel": {
+          "type": "number"
+        },
+        "original": {
+          "type": "object",
+          "required": ["netProfit", "maxDrawdown", "recoveryFactor"],
+          "properties": {
+            "netProfit": {
+              "type": "number"
+            },
+            "maxDrawdown": {
+              "type": "number"
+            },
+            "recoveryFactor": {
+              "type": "number"
+            }
+          }
+        },
+        "netProfit": {
+          "$ref": "#/$defs/Spread"
+        },
+        "maxDrawdown": {
+          "$ref": "#/$defs/Spread"
+        },
+        "recoveryFactor": {
+          "$ref": "#/$defs/Spread"
+        },
+        "probabilityOfRuin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AnalysisWarning"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "BacktestRepaintCheckParams": {
+      "type": "object",
+      "required": ["entry", "data"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string",
+          "description": "Source file of the strategy or expert"
+        },
+        "data": {
+          "type": "object",
+          "required": ["dataset", "symbol", "timeframe", "from", "to"],
+          "properties": {
+            "dataset": {
+              "type": "string"
+            },
+            "symbol": {
+              "$ref": "#/$defs/Symbol"
+            },
+            "timeframe": {
+              "$ref": "#/$defs/Timeframe"
+            },
+            "from": {
+              "$ref": "#/$defs/Time"
+            },
+            "to": {
+              "$ref": "#/$defs/Time"
+            }
+          }
+        },
+        "inputs": {
+          "type": "object",
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        },
+        "split": {
+          "type": "object",
+          "properties": {
+            "inSamplePct": {
+              "type": "number",
+              "default": 70
+            },
+            "outOfSamplePct": {
+              "type": "number",
+              "default": 30
+            },
+            "gapBars": {
+              "type": "integer",
+              "default": 0
+            },
+            "mode": {
+              "enum": ["tail", "blocks"],
+              "default": "tail"
+            }
+          }
+        },
+        "seed": {
+          "type": "integer",
+          "default": 1
+        },
+        "frames": {
+          "type": "array",
+          "items": {
+            "enum": ["trades/1", "equity/1", "series/1"]
+          },
+          "description": "Optional. Frames to send with the result, from capabilities.frames; an engine that sends none ignores it"
+        },
+        "packageFiles": {
+          "type": "array",
+          "maxItems": 4096,
+          "items": {
+            "$ref": "#/$defs/PackageFile"
+          },
+          "description": "Optional. Files of the program's package that the run reads (ML models, scalers, test fixtures), sent as bytes because the engine reads no disk. Paths are unique; at most 256 MiB decoded in all (spec §4.1)."
+        },
+        "resourceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Optional. The resource level whose limits apply (spec §4.2). When absent the engine decides: level 3 for a local engine, the service's own policy for a hosted one."
+        },
+        "reportVersion": {
+          "enum": ["1.0", "1.1"],
+          "default": "1.0",
+          "description": "Optional. glot-report version of the result (spec §4.4)"
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 40,
+          "description": "Bars to check"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BacktestRepaintCheckResult": {
+      "type": "object",
+      "required": ["checkedBars", "status", "mode", "diffs"],
+      "properties": {
+        "checkedBars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "enum": ["pass", "warn", "fail"]
+        },
+        "mode": {
+          "type": "string",
+          "description": "`closed_bar_replay`: each checked bar is replayed with only the bars up to it"
+        },
+        "diffs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["bar", "time", "kind", "name", "history", "realtime", "severity"],
+            "properties": {
+              "bar": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "time": {
+                "$ref": "#/$defs/Time"
+              },
+              "kind": {
+                "enum": ["line", "signal"]
+              },
+              "name": {
+                "type": "string"
+              },
+              "history": {},
+              "realtime": {},
+              "variable": {
+                "type": ["string", "null"]
+              },
+              "severity": {
+                "enum": ["warn", "fail"]
+              }
+            }
+          },
+          "maxItems": 500
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "TestRunParams": {
+      "type": "object",
+      "required": ["entry"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Run only this test"
+        },
+        "resourceLevel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3,
+          "description": "Optional. The resource level whose limits apply (spec §4.2)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TestFailure": {
+      "type": "object",
+      "required": ["line", "message"],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "TestRunResult": {
+      "type": "object",
+      "required": ["entry", "tests", "passed", "failed"],
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "line", "status", "failures", "error"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "status": {
+                "enum": ["pass", "fail", "error"],
+                "description": "`fail`: an expectation failed; `error`: a run-time error ended the test"
+              },
+              "failures": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/TestFailure"
+                }
+              },
+              "error": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/TestFailure"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "PackagePackParams": {
+      "type": "object",
+      "required": ["entry", "name", "version"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "entry": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,38}/[a-z0-9][a-z0-9_-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "description": "Semantic version"
+        },
+        "license": {
+          "type": "string",
+          "default": "LicenseRef-AllRightsReserved",
+          "description": "SPDX identifier or LicenseRef-<name>"
+        },
+        "runTests": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "PackagePackResult": {
+      "type": "object",
+      "required": ["manifest", "packageHash", "entries"],
+      "properties": {
+        "manifest": {
+          "type": "object",
+          "description": "`.glotpkg` manifest (TGS-3)"
+        },
+        "packageHash": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "content"],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "Every entry except manifest.json and signatures; the front end writes the ZIP and signs"
+        }
+      }
+    },
+    "EnvelopeParams": {
+      "type": "object",
+      "required": ["message"],
+      "properties": {
+        "_meta": {
+          "$ref": "#/$defs/Meta"
+        },
+        "message": {
+          "type": "object",
+          "description": "One LSP message (`lsp/message`) or one DAP message (`debug/dap`)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "EnvelopeResult": {
+      "type": "object",
+      "required": ["messages"],
+      "properties": {
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "The response, then notifications or events, in order"
         }
       }
     }

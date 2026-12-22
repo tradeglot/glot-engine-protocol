@@ -1,0 +1,18 @@
+{
+  "entry": "src/endless.glot",
+  "data": {
+    "dataset": "demo-h1",
+    "symbol": "TG:CR:DEMOUSD",
+    "timeframe": "H1",
+    "from": 1704067200000,
+    "to": 1704639600000
+  },
+  "inputs": {},
+  "split": {
+    "inSamplePct": 70,
+    "outOfSamplePct": 30,
+    "gapBars": 0,
+    "mode": "tail"
+  },
+  "seed": 1
+}

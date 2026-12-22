@@ -1,8 +1,10 @@
 // Engine Protocol 1.0 message shapes (spec/engine-protocol-1.0.md: §1 message layer,
-// §2 bindings, §7 errors). Shapes marked "draft" follow the reference engine where
-// schema/methods.schema.json does not fix them yet.
+// §2 bindings, §7 errors). Bodies follow schema/methods.schema.json.
 
 export const PROTOCOL_VERSIONS = ["1.0"] as const;
+
+/** A decimal string (`"0.35"`, preferred) or a JSON number, zero or more (spec §1). */
+export type Amount = string | number;
 
 export type Binding = "stdio" | "postMessage";
 
@@ -65,36 +67,45 @@ export const ErrorCode = {
 export interface InitializeResult {
   protocolVersion: string;
   engineVersion: string;
-  capabilities: { methods?: string[]; threads?: boolean; simd?: boolean };
+  capabilities: {
+    methods: string[];
+    threads?: boolean;
+    simd?: boolean;
+    /** Arrow frame schemas this engine can send (spec §5); absent means none. */
+    frames?: FrameRef["schema"][];
+  };
 }
 
-/** `compile/check` diagnostic (draft shape; lines and columns start at 1). */
+/** `compile/check` diagnostic; lines and columns start at 1. */
 export interface CheckDiagnostic {
   file: string;
   range: { startLine: number; startColumn: number; endLine: number; endColumn: number };
   severity: "error" | "warning" | "info";
   code: string;
   message: string;
+  fixes?: { title: string; edit?: unknown }[];
 }
 
-/** `workspace/files.changed` entry (draft shape). */
+/** `workspace/files.changed` entry. */
 export type FileChange = { path: string; content: string } | { path: string; deleted: true };
 
 /** Who is calling (spec §6). The front-end core sets it; never an extension or an AI tool. */
 export type Caller = "user" | "cli" | `extension:${string}` | `ai:${string}`;
 
-/** Symbol profile, account and costs for a CSV dataset (draft shape). Costs must be stated or
+/** Symbol profile, account and costs for a CSV dataset. Costs must be stated or
  * turned off with `costs: "none"` (GLT-E1201). */
 export interface DataProfile {
   costs?: "none";
-  capital?: number;
+  capital?: Amount;
   currency?: string;
-  spread?: number;
-  slippage?: number;
-  commissionPct?: number;
-  point?: number;
-  qtyStep?: number;
-  minQty?: number;
+  spread?: Amount;
+  slippage?: Amount;
+  commissionPct?: Amount;
+  point?: Amount;
+  qtyStep?: Amount;
+  minQty?: Amount;
+  priceBasis?: "bid" | "last";
+  volumeKind?: "tick" | "real";
   license?: string;
 }
 
@@ -135,13 +146,15 @@ export type ResourceLevel = 1 | 2 | 3;
 export interface BacktestParams {
   entry: string;
   data: { dataset: string; symbol: string; timeframe: string; from: number; to: number };
-  split?: { inSamplePct?: number; gapBars?: number; mode?: "tail" };
+  split?: { inSamplePct?: number; outOfSamplePct?: number; gapBars?: number; mode?: "tail" };
   inputs?: Record<string, unknown>;
   seed?: number;
   /** Package files the run reads, such as ML models (spec §4.1). */
   packageFiles?: PackageFile[];
   /** Limits to apply; when absent the engine decides (spec §4.2). */
   resourceLevel?: ResourceLevel;
+  /** glot-report version of the result, 1.0 when absent (spec §4.4). */
+  reportVersion?: "1.0" | "1.1";
 }
 
 /** `profile/run` takes the same parameters as `backtest/run`. */
@@ -149,7 +162,7 @@ export type ProfileParams = BacktestParams;
 
 export interface BacktestResult {
   runId: string;
-  /** A glot-report 1.0 document (published in the glot-report-schema repository). */
+  /** A glot-report document (published in the glot-report-schema repository). */
   report: unknown;
 }
 
@@ -161,15 +174,19 @@ export interface ConvertParams {
   allowAiRepair?: boolean;
 }
 
-/** One conversion report line (the converter adds `items` to `ConvertResult`). */
+/** One conversion report line. */
 export interface ConvertItem {
+  /** 1-based source line; 0 is about the whole program. */
   line: number;
   code: string | null;
-  severity: "info" | "warning" | "error" | string;
+  severity: "warning" | "not_converted" | "note";
   message: string;
+  group?: string;
+  /** What to do about it. */
+  hint?: string;
 }
 
-/** `convert/<language>` result (methods.schema.json `ConvertResult`, plus `items`). */
+/** `convert/<language>` result (methods.schema.json `ConvertResult`). */
 export interface ConvertResult {
   glot: string;
   reportId: string;
@@ -179,9 +196,12 @@ export interface ConvertResult {
     notConverted: number;
     compatUsed: string[];
     aiAssistedLines: number;
+    needsFix?: number;
+    behaviorChanges?: number;
+    displayNotes?: number;
   };
   lineMap?: [number, number][];
-  items?: ConvertItem[];
+  items: ConvertItem[];
 }
 
 export type ConvertLanguage = "pine" | "mql5" | "mql4";

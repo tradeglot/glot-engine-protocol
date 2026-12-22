@@ -11,6 +11,7 @@ Open Glot Engine Protocol: the spec, its JSON Schema, examples, the shared TypeS
 | Test one case               | `pnpm --filter @tradeglot/engine-protocol-client test -t "round-trips"`              |
 | Validate examples           | `pnpm --filter @tradeglot/engine-protocol-conformance test`                          |
 | Full suite                  | `pnpm test`                                                                          |
+| Record the examples again   | `python3 scripts/record_examples.py --glot path/to/glot`                             |
 
 ## Module map
 
@@ -25,6 +26,7 @@ Open Glot Engine Protocol: the spec, its JSON Schema, examples, the shared TypeS
 ## Rules
 
 - Change the spec and the schema in the same pull request; add or update an example for every new body.
+- 1.0 is released: every change goes in `CHANGELOG.md`. A reserved name (spec §4.5) becomes a method only with schema, example and a serving engine.
 - 1.x is additive only: new optional fields, optional methods, new enum values. A breaking change is 2.0.
 - Prices and money are decimal strings; bulk data is an Arrow frame, never JSON.
 - AI callers can never reach `package/sign` or `deploy/*`; no `deploy/*` in 1.0.

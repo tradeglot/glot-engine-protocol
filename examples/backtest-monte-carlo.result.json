@@ -1,0 +1,48 @@
+{
+  "method": "shuffle",
+  "runs": 500,
+  "seed": 1,
+  "basis": "pnl",
+  "trades": 40,
+  "capital": 10000.0,
+  "confidence": 95.0,
+  "ruinLevel": 50.0,
+  "original": {
+    "netProfit": 48.32999999999811,
+    "maxDrawdown": 13.819999999999709,
+    "recoveryFactor": 3.497105643994148
+  },
+  "netProfit": {
+    "low": 48.32999999999811,
+    "median": 48.32999999999811,
+    "high": 48.32999999999811,
+    "histogram": {
+      "from": 48.32999999999811,
+      "to": 48.32999999999811,
+      "counts": [500, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "maxDrawdown": {
+    "low": 24.360000000000582,
+    "median": 36.44000000000051,
+    "high": 60.23999999999978,
+    "histogram": {
+      "from": 17.92000000000189,
+      "to": 92.91000000000349,
+      "counts": [13, 25, 49, 91, 75, 67, 46, 42, 24, 23, 13, 14, 12, 3, 2, 0, 0, 0, 0, 1]
+    }
+  },
+  "recoveryFactor": {
+    "low": 0.802290836653358,
+    "median": 1.327018121910917,
+    "high": 1.983990147783126,
+    "histogram": {
+      "from": 0.5201808201484909,
+      "to": 2.696986607142467,
+      "counts": [1, 8, 27, 36, 52, 46, 52, 63, 52, 50, 41, 16, 25, 9, 8, 5, 3, 2, 2, 2]
+    }
+  },
+  "probabilityOfRuin": 0.0,
+  "warnings": [],
+  "note": "Monte Carlo on trade order does not replace out-of-sample validation and knows nothing about new market regimes."
+}

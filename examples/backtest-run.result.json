@@ -1,0 +1,489 @@
+{
+  "runId": "run-1",
+  "report": {
+    "schema": "glot-report/1.0",
+    "runContract": {
+      "packageHash": "sha256:331b1b6bb9170a47a385a2bb4e747c04ad5ac6b5d0ae5d2346bff98cfd4f14cb",
+      "compilerVersion": "0.1.0",
+      "inputsHash": "sha256:bfb0597f02a79ce56abbf1acd36a994fdf37966162362772d84332b59dfff179",
+      "datasetHash": "sha256:98f090f27988037fa5451062ff1c39169a7b2e57b172ea49497d3d0c03451f67",
+      "seed": 1
+    },
+    "program": {
+      "name": "SMA cross",
+      "kind": "strategy",
+      "fill": "pine",
+      "processOnClose": false,
+      "account": "netting",
+      "calcOn": "close",
+      "inputs": {
+        "fast": 3,
+        "slow": 8
+      }
+    },
+    "data": {
+      "dataset": "demo-h1",
+      "license": "unknown",
+      "symbol": "TG:CR:DEMOUSD",
+      "timeframe": "H1",
+      "from": 1704067200000,
+      "to": 1704639600000,
+      "priceBasis": "last",
+      "volumeKind": "real",
+      "spread": "modeled"
+    },
+    "costs": {
+      "included": true,
+      "commission": "pct 0.05% per side",
+      "spread": "fixed 0.02",
+      "slippage": "fixed 0.01",
+      "swap": "none"
+    },
+    "split": {
+      "mode": "tail",
+      "inSamplePct": 70.0,
+      "outOfSamplePct": 30.0,
+      "gapBars": 0,
+      "ranges": [
+        {
+          "segment": "in_sample",
+          "from": 1704067200000,
+          "to": 1704466800000
+        },
+        {
+          "segment": "out_of_sample",
+          "from": 1704470400000,
+          "to": 1704639600000
+        }
+      ]
+    },
+    "trials": 1,
+    "segments": {
+      "inSample": {
+        "from": 1704067200000,
+        "to": 1704466800000,
+        "trades": 6,
+        "netProfit": {
+          "amount": "53847.57",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "62919.71",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "9072.14",
+          "currency": "USD"
+        },
+        "profitFactor": 6.935487106680453,
+        "winRate": 0.8333333333333334,
+        "expectancyR": 0.4673749775912532,
+        "expectancyMoney": {
+          "amount": "8974.60",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "139165.96",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.7708526697790293,
+        "recoveryFactor": 0.3869306206551595,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 1,
+        "avgHoldingBars": 7.833333333333333,
+        "avgWin": {
+          "amount": "12583.94",
+          "currency": "USD"
+        },
+        "avgLoss": {
+          "amount": "9072.14",
+          "currency": "USD"
+        }
+      },
+      "outOfSample": {
+        "from": 1704470400000,
+        "to": 1704639600000,
+        "trades": 4,
+        "netProfit": {
+          "amount": "843865.04",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "850226.49",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "6361.45",
+          "currency": "USD"
+        },
+        "profitFactor": 133.6529391883926,
+        "winRate": 0.75,
+        "expectancyR": 1.121355007710399,
+        "expectancyMoney": {
+          "amount": "210966.26",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "295831.41",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.7420282902963456,
+        "recoveryFactor": 2.852520062061509,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 1,
+        "avgHoldingBars": 6.25,
+        "avgWin": {
+          "amount": "283408.83",
+          "currency": "USD"
+        },
+        "avgLoss": {
+          "amount": "6361.45",
+          "currency": "USD"
+        }
+      },
+      "full": {
+        "from": 1704067200000,
+        "to": 1704639600000,
+        "trades": 10,
+        "netProfit": {
+          "amount": "897712.61",
+          "currency": "USD"
+        },
+        "grossProfit": {
+          "amount": "913146.20",
+          "currency": "USD"
+        },
+        "grossLoss": {
+          "amount": "15433.59",
+          "currency": "USD"
+        },
+        "profitFactor": 59.166156415973205,
+        "winRate": 0.8,
+        "expectancyR": 0.7289669896389115,
+        "expectancyMoney": {
+          "amount": "89771.26",
+          "currency": "USD"
+        },
+        "maxDrawdown": {
+          "amount": "295831.41",
+          "currency": "USD"
+        },
+        "maxDrawdownPct": 0.7708526697790293,
+        "recoveryFactor": 3.0345411986620503,
+        "sharpe": null,
+        "sortino": null,
+        "longestLosingStreak": 1,
+        "avgHoldingBars": 7.2,
+        "avgWin": {
+          "amount": "114143.28",
+          "currency": "USD"
+        },
+        "avgLoss": {
+          "amount": "7716.80",
+          "currency": "USD"
+        }
+      }
+    },
+    "warnings": [],
+    "trades": [
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "5000.00",
+        "entry_price": "100.74",
+        "exit_price": "104.08",
+        "entry_time": 1704124800000,
+        "exit_time": 1704153600000,
+        "sl": "98.74",
+        "tp": null,
+        "pnl": {
+          "amount": "16187.95",
+          "currency": "USD"
+        },
+        "pnl_r": 1.6187949999999947,
+        "commission": {
+          "amount": "512.05",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "13093.97",
+        "entry_price": "102.74",
+        "exit_price": "104.28",
+        "entry_time": 1704182400000,
+        "exit_time": 1704211200000,
+        "sl": "100.74",
+        "tp": null,
+        "pnl": {
+          "amount": "18809.35",
+          "currency": "USD"
+        },
+        "pnl_r": 0.7182448791313825,
+        "commission": {
+          "amount": "1355.36",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "22498.65",
+        "entry_price": "103.38",
+        "exit_price": "103.08",
+        "entry_time": 1704240000000,
+        "exit_time": 1704268800000,
+        "sl": "101.38",
+        "tp": null,
+        "pnl": {
+          "amount": "-9072.14",
+          "currency": "USD"
+        },
+        "pnl_r": -0.20161509690582005,
+        "commission": {
+          "amount": "2322.54",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "17962.58",
+        "entry_price": "102.79",
+        "exit_price": "103.03",
+        "entry_time": 1704297600000,
+        "exit_time": 1704322800000,
+        "sl": "100.79",
+        "tp": null,
+        "pnl": {
+          "amount": "2462.49",
+          "currency": "USD"
+        },
+        "pnl_r": 0.068544975165035,
+        "commission": {
+          "amount": "1848.53",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 7,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "19193.82",
+        "entry_price": "99.77",
+        "exit_price": "100.80",
+        "entry_time": 1704351600000,
+        "exit_time": 1704380400000,
+        "sl": "97.77",
+        "tp": null,
+        "pnl": {
+          "amount": "17844.78",
+          "currency": "USD"
+        },
+        "pnl_r": 0.4648575583182439,
+        "commission": {
+          "amount": "1924.85",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "28116.21",
+        "entry_price": "98.97",
+        "exit_price": "99.34",
+        "entry_time": 1704409200000,
+        "exit_time": 1704438000000,
+        "sl": "96.97",
+        "tp": null,
+        "pnl": {
+          "amount": "7615.14",
+          "currency": "USD"
+        },
+        "pnl_r": 0.13542254983868254,
+        "commission": {
+          "amount": "2787.86",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "31923.78",
+        "entry_price": "99.32",
+        "exit_price": "99.22",
+        "entry_time": 1704466800000,
+        "exit_time": 1704495600000,
+        "sl": "97.32",
+        "tp": null,
+        "pnl": {
+          "amount": "-6361.45",
+          "currency": "USD"
+        },
+        "pnl_r": -0.09963494297981429,
+        "commission": {
+          "amount": "3169.07",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "28743.06",
+        "entry_price": "98.96",
+        "exit_price": "102.23",
+        "entry_time": 1704520800000,
+        "exit_time": 1704549600000,
+        "sl": "96.96",
+        "tp": null,
+        "pnl": {
+          "amount": "91098.40",
+          "currency": "USD"
+        },
+        "pnl_r": 1.5847024673086283,
+        "commission": {
+          "amount": "2891.41",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "74292.26",
+        "entry_price": "101.64",
+        "exit_price": "103.99",
+        "entry_time": 1704578400000,
+        "exit_time": 1704607200000,
+        "sl": "99.64",
+        "tp": null,
+        "pnl": {
+          "amount": "166948.45",
+          "currency": "USD"
+        },
+        "pnl_r": 1.1235924913308575,
+        "commission": {
+          "amount": "7638.36",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 8,
+        "exit_cause": "manual",
+        "reason": null,
+        "exit_reason": null
+      },
+      {
+        "id": "L",
+        "symbol": "TG:CR:DEMOUSD",
+        "side": "buy",
+        "qty": "157766.48",
+        "entry_price": "104.55",
+        "exit_price": "108.41",
+        "entry_time": 1704636000000,
+        "exit_time": 1704639600000,
+        "sl": "102.55",
+        "tp": null,
+        "pnl": {
+          "amount": "592179.64",
+          "currency": "USD"
+        },
+        "pnl_r": 1.8767600151819248,
+        "commission": {
+          "amount": "16798.97",
+          "currency": "USD"
+        },
+        "swap": {
+          "amount": "0.00",
+          "currency": "USD"
+        },
+        "bars_held": 1,
+        "exit_cause": "end_of_data",
+        "reason": null,
+        "exit_reason": "end_of_data"
+      }
+    ],
+    "listable": false,
+    "listableMissing": ["repaint_check", "tests_min_3"],
+    "generatedBy": {
+      "engineVersion": "0.1.0",
+      "at": 1798000000000
+    }
+  }
+}
