@@ -16,6 +16,8 @@ describe("examples validate against the methods schema", () => {
     ["test-list.params.json", "TestListParams"],
     ["test-list.result.json", "TestListResult"],
     ["profile-run.result.json", "ProfileRunResult"],
+    ["convert-export.params.json", "ExportParams"],
+    ["convert-export.result.json", "ExportResult"],
   ])("%s is a valid %s", (file, def) => {
     const r = validateBody(def, example(file));
     expect(r.errors).toEqual([]);
@@ -28,6 +30,11 @@ describe("the schema refuses bodies the spec forbids", () => {
   it("initialize without protocolVersions", () => {
     const { protocolVersions: _drop, ...rest } = init;
     expect(validateBody("InitializeParams", rest).ok).toBe(false);
+  });
+
+  it("an export to an unknown target", () => {
+    const body = example("convert-export.params.json");
+    expect(validateBody("ExportParams", { ...body, target: "mql4" }).ok).toBe(false);
   });
 
   it("an unknown binding", () => {

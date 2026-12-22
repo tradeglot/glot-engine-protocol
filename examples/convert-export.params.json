@@ -1,0 +1,7 @@
+{
+  "_meta": {
+    "caller": "user"
+  },
+  "source": "glot 0.3\n\nindicator \"Close average\" (overlay = true)\n\ninput length = 20\n\nlet average = ta.sma(close, length)\n\nplot(average, \"Average\")\n",
+  "target": "pine-v6"
+}

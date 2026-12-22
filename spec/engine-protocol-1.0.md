@@ -67,6 +67,7 @@ Compatibility: 1.x minor versions only add optional fields, optional methods and
 |             | `walkForward`, `monteCarlo`, `repaintCheck`     | req                   | E                                     | [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §6.4–6.6; results embed in the report             |
 | `convert`   | `pine`, `mql5`, `mql4`                          | req                   | S (web), E (CLI with a service token) | Source in, Glot source plus conversion report out ([`compatibility.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/compatibility.md)) |
 |             | `report`                                        | req                   | S                                     | Fetch a stored conversion report by id                                                                                                                  |
+|             | `export`                                        | req                   | S (web)                               | Optional. Glot source in, Pine Script v6 or MQL5 source plus export report out (§4.3)                                                                   |
 | `debug`     | `dap`                                           | req / notif both ways | E                                     | Envelope for one Debug Adapter Protocol message; custom DAP requests `barStep`, `tickStep`, `gotoBar`, `inspectAtBar`                                   |
 | `replay`    | `open`, `seek`, `vars`, `explainTrade`, `close` | req                   | E                                     | [`ml-and-testing.md`](https://github.com/tradeglot/glot-spec/blob/main/spec/stdlib/ml-and-testing.md) §5; read-only                                     |
 | `profile`   | `run`                                           | req                   | E                                     | Count evaluation steps per bar, line and function for one run (`backtest/run` params); deterministic, no time measured                                  |
@@ -95,6 +96,17 @@ Reserved, not served in Phase 1 (the engine answers `MethodNotFound`): `package/
 - When absent, the engine decides. A local engine (desktop, browser, CLI) applies level 3, because a local run uses no server capacity; a hosted service applies the level its own policy gives the caller. The spec does not fix which level a hosted account gets.
 - Limits only decide whether a run can start or go on (`LimitExceeded`, `GLT-E0401`, or `GLT-E0402` for `universe`); they never change results. `resourceLevel` is therefore not part of the run contract (§8): the same run at two levels that both allow it gives the same report.
 - A value outside 1 to 3 fails with `InvalidParams`. Whether a hosted service accepts a level above the one it would choose is service policy.
+
+### 4.3 Export (`convert/export`)
+
+`convert/export` is an optional method that turns a Glot program into the source of another platform. Like the rest of `convert/*` it is answered by the conversion service, not by the WASM engine (§2).
+
+- Params (schema `ExportParams`): `source`, the Glot source, and `target`, one of `pine-v6` or `mql5`. Any other target fails with `InvalidParams`. A source that does not parse fails with the `GLT-` code in `error.data.glt`.
+- Result (schema `ExportResult`): `code`, the source in the target language; `exportId`; `summary`; and `items`, one entry for each construct that needs attention.
+- `items[].line` is the 1-based Glot line, or 0 for the whole program. `items[].level` is `approx` (the construct is written, but can behave differently on the target), `none` (no equivalent: a TODO stands in the code) or `note` (for information).
+- `summary.statements` counts the program's statements, `summary.approx` and `summary.none` count the items of those levels, and `summary.complete` is false while a TODO stands in the code. A front end shows the report with the code and never presents an incomplete export as ready to run.
+- When the source opens with a comment block that carries an `SPDX-License-Identifier`, the exported code starts with that block, so a fork keeps its license and attribution.
+- An export is text. It is not run or verified on the target platform, and results there can differ.
 
 ## 5. Frame schemas
 
