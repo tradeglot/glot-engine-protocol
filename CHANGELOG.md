@@ -2,6 +2,10 @@
 
 The protocol follows its own versions (spec §3): 1.x only adds. Dates are release dates.
 
+## Unreleased
+
+- Examples only: the sample strategy sizes with `risk_pct(1%)`. It wrote `risk_pct(1)`, which risks 100% of equity per trade and made the sample report show an absurd profit. No method, schema or field changed.
+
 ## 1.0 (2026-12)
 
 First stable version. Compared with draft 0.1:

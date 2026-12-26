@@ -28,7 +28,7 @@ let f = ta.sma(close, fast)
 let s = ta.sma(close, slow)
 
 if f crosses_over s and position.size == 0 {
-    trade.buy(size = risk_pct(1), sl = dist.price(2), id = "L")
+    trade.buy(size = risk_pct(1%), sl = dist.price(2), id = "L")
 }
 if f crosses_under s and position.side == buy {
     trade.close("L")

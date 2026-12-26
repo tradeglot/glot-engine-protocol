@@ -33,8 +33,8 @@
     "entries": [
       {
         "path": "source/src/main.glot",
-        "sha256": "sha256:331b1b6bb9170a47a385a2bb4e747c04ad5ac6b5d0ae5d2346bff98cfd4f14cb",
-        "size": 472
+        "sha256": "sha256:377800fe5f7fcaa8d9e26d771a678ee5553d324f5dfa772a1e0fa15e28ee20ae",
+        "size": 473
       },
       {
         "path": "tests/results.json",
@@ -48,11 +48,11 @@
     "license": "MIT",
     "encryption": "none"
   },
-  "packageHash": "sha256:df27ee2349321b6c3e1838e05a794931f9360722e348bb4d9096811f457b05db",
+  "packageHash": "sha256:0e821c17b12ee2632ebb0d0aea42e6be56cd7bc44318c95071dfabadac53111b",
   "entries": [
     {
       "path": "source/src/main.glot",
-      "content": "glot 1.0\n\nstrategy \"SMA cross\" (overlay = true)\n\ninput fast = 3\ninput slow = 8\n\nlet f = ta.sma(close, fast)\nlet s = ta.sma(close, slow)\n\nif f crosses_over s and position.size == 0 {\n    trade.buy(size = risk_pct(1), sl = dist.price(2), id = \"L\")\n}\nif f crosses_under s and position.side == buy {\n    trade.close(\"L\")\n}\nplot(f, \"fast\")\n\ntest \"percent of a price\" {\n    expect(math.abs(200 * 0.02 - 4) < 0.001)\n}\ntest \"an expectation that fails\" {\n    expect_eq(1 + 1, 3)\n}\n"
+      "content": "glot 1.0\n\nstrategy \"SMA cross\" (overlay = true)\n\ninput fast = 3\ninput slow = 8\n\nlet f = ta.sma(close, fast)\nlet s = ta.sma(close, slow)\n\nif f crosses_over s and position.size == 0 {\n    trade.buy(size = risk_pct(1%), sl = dist.price(2), id = \"L\")\n}\nif f crosses_under s and position.side == buy {\n    trade.close(\"L\")\n}\nplot(f, \"fast\")\n\ntest \"percent of a price\" {\n    expect(math.abs(200 * 0.02 - 4) < 0.001)\n}\ntest \"an expectation that fails\" {\n    expect_eq(1 + 1, 3)\n}\n"
     },
     {
       "path": "tests/results.json",
