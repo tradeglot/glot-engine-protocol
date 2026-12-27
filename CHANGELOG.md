@@ -4,6 +4,7 @@ The protocol follows its own versions (spec §3): 1.x only adds. Dates are relea
 
 ## Unreleased
 
+- New optional method `compile/explain` (§4.7): what one program does, in plain words, read from its code alone, so a person can compare code an AI wrote with what they asked for. Client: `explain(file, lang)`.
 - Examples only: the sample strategy sizes with `risk_pct(1%)`. It wrote `risk_pct(1)`, which risks 100% of equity per trade and made the sample report show an absurd profit. No method, schema or field changed.
 
 ## 1.0 (2026-12)

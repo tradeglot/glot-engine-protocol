@@ -54,6 +54,7 @@ Compatibility: 1.x minor versions only add optional fields, optional methods and
 | `workspace` | `open`                                          | req          | Core     | Open a project root and start with no files and no datasets                                                                                                         |
 |             | `files.changed`                                 | req or notif | Core     | Created, changed and deleted files with their content; as a request it answers `null`                                                                               |
 | `compile`   | `check`                                         | req          | Core     | Parse and check files; returns diagnostics only                                                                                                                     |
+|             | `explain`                                       | req          | Optional | What one program does, in plain words, read from its code alone (§4.7)                                                                                              |
 | `data`      | `import`                                        | req          | Core     | Register a CSV file of the workspace as a dataset, with its symbol, account and costs                                                                               |
 | `backtest`  | `run`                                           | req          | Core     | Run one backtest; returns a `glot-report` document (in-sample and out-of-sample together)                                                                           |
 |             | `optimize`                                      | req          | Optional | Parameter search scored on the in-sample part only; trials counted (§4.6)                                                                                           |
@@ -130,6 +131,17 @@ The custom DAP request `tickStep` is reserved in the same way.
 - `repaintCheck`: compares what the program showed in history with what it would have shown when each checked bar had just closed. Values are compared exactly.
 
 An analysis never replaces out-of-sample results, and none of them predicts future results.
+
+### 4.7 What a program does (`compile/explain`)
+
+`compile/explain` says in plain words what one program does, so a person can compare it with what they asked for before running it. It is meant above all for code an AI wrote, which can compile, run and still do something else.
+
+- Params: `file`, a file of the workspace, and an optional `lang`, a BCP 47 tag. The engine answers in the closest language it has, English when it has none, and names it in `lang` of the result.
+- Result: `lines`, one entry for each thing the program does, in reading order (orders first). `text` says what happens, `when` lists the conditions that must all hold, and `details` gives the size, the stop and other terms. `line` is the 1-based source line, 0 when there is none. `role` groups the entries; a reader shows an unknown role like any other.
+- The words come from the code. Comments, titles and variable names are what the author meant, so an engine never uses them as an explanation of what the code does.
+- An engine never guesses. Code it has no words for stays as code between backticks, and is listed in `unread`. A front end that shows an explanation shows those pieces too.
+- `text` is the whole explanation as plain text, for places without a layout.
+- A program with errors fails with `CompileFailed`, as in `backtest/run`. An explanation is a reading aid: it is not a check, a test or advice.
 
 ## 5. Frame schemas
 

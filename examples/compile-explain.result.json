@@ -1,0 +1,35 @@
+{
+  "lang": "en",
+  "kind": "strategy",
+  "title": "SMA cross",
+  "lines": [
+    {
+      "role": "entry",
+      "line": 12,
+      "text": "Buys",
+      "when": ["SMA 3 crosses above SMA 8", "no position is open"],
+      "details": [
+        "Size: risks 1% of the account per trade",
+        "Stop loss: 2 away from the entry",
+        "No take profit"
+      ]
+    },
+    {
+      "role": "exit",
+      "line": 15,
+      "text": "Closes the buy position \"L\"",
+      "when": ["SMA 3 crosses below SMA 8", "a buy position is open"],
+      "details": []
+    },
+    {
+      "role": "setting",
+      "line": 0,
+      "text": "Settings you can change: fast = 3, slow = 8",
+      "when": [],
+      "details": []
+    }
+  ],
+  "unread": [],
+  "text": "- Buys when: SMA 3 crosses above SMA 8; and no position is open.\n  · Size: risks 1% of the account per trade\n  · Stop loss: 2 away from the entry\n  · No take profit\n- Closes the buy position \"L\" when: SMA 3 crosses below SMA 8; and a buy position is open.\n- Settings you can change: fast = 3, slow = 8.\n",
+  "file": "src/main.glot"
+}

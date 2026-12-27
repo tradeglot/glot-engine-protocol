@@ -10,6 +10,7 @@
       "workspace/open",
       "workspace/files.changed",
       "compile/check",
+      "compile/explain",
       "data/import",
       "backtest/run",
       "backtest/optimize",

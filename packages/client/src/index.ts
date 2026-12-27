@@ -1,5 +1,6 @@
 export * from "./protocol";
 export * from "./analysis";
+export * from "./explain";
 export * from "./package";
 export * from "./testing";
 export * from "./transport";
