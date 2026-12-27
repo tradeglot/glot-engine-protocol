@@ -46,6 +46,23 @@ describe("EngineClient", () => {
     expect(e.code).toBe(ErrorCode.WorkspaceNotOpen);
   });
 
+  it("asks what a program does, with the language only when it is given", async () => {
+    const seen: any[] = [];
+    const client = new EngineClient(
+      new InProcessTransport(
+        fakeEngine((m) => {
+          seen.push(m);
+          return { file: "a.glot", lang: "en", lines: [], unread: [] };
+        }),
+      ),
+    );
+    expect((await client.explain("a.glot", "vi")).lang).toBe("en");
+    await client.explain("a.glot");
+    const params = seen.map(({ params: { _meta, ...rest } }) => rest);
+    expect(params).toEqual([{ file: "a.glot", lang: "vi" }, { file: "a.glot" }]);
+    expect(seen[0].method).toBe("compile/explain");
+  });
+
   it("unwraps lsp/message replies", async () => {
     const client = new EngineClient(
       new InProcessTransport(fakeEngine(() => ({ messages: [{ id: 1, result: 2 }] }))),

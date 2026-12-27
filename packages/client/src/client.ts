@@ -27,6 +27,7 @@ import type {
   WalkForwardParams,
   WalkForwardResult,
 } from "./analysis";
+import type { ExplainResult } from "./explain";
 import type { PackParams, PackResult } from "./package";
 import type { TestListResult, TestRunResult } from "./testing";
 import type { Transport } from "./transport";
@@ -116,6 +117,11 @@ export class EngineClient {
 
   check(files: string[]): Promise<{ diagnostics: CheckDiagnostic[] }> {
     return this.request("compile/check", { files });
+  }
+
+  /** What one program does, in plain words (spec §4.7). Optional: ask `serves("compile/explain")`. */
+  explain(file: string, lang?: string): Promise<ExplainResult> {
+    return this.request("compile/explain", lang === undefined ? { file } : { file, lang });
   }
 
   /** Registers a CSV file of the workspace as a dataset. */

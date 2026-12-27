@@ -136,6 +136,7 @@ def requests() -> list[tuple[str, str, dict]]:
         ("workspace-open", "workspace/open", {"root": "mem://demo"}),
         ("workspace-files-changed", "workspace/files.changed", {"changes": files}),
         ("compile-check", "compile/check", {"files": ["src/main.glot", "src/broken.glot"]}),
+        ("compile-explain", "compile/explain", {"file": "src/main.glot", "lang": "en"}),
         ("data-import", "data/import", {**dataset, "timeframe": "H1", "profile": profile}),
         ("backtest-run", "backtest/run", run),
         ("backtest-run-compile", "backtest/run", {**run, "entry": "src/broken.glot"}),
